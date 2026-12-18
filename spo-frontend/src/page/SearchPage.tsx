@@ -37,17 +37,7 @@ export default function SearchPage() {
 
   const handleFetchPlaylists = async () => {
     try {
-      const playlistsRes = await getMyPlaylists();
-      const data = playlistsRes.data;
-
-      if (Array.isArray(data)) {
-        setPlaylists(data);
-      } else if (Array.isArray(data?.content)) {
-        setPlaylists(data.content);
-      } else {
-        setPlaylists([]);
-        console.error("Unexpected playlists response:", data);
-      }
+      setPlaylists(await getMyPlaylists());
     } catch (e) {
       console.error(e);
       setPlaylists([]);
@@ -57,8 +47,7 @@ export default function SearchPage() {
   useEffect(() => {
     const fetchTracks = async () => {
       try {
-        const tracksRes = await searchTrack(keyword);
-        setTracks(tracksRes.data);
+        setTracks(await searchTrack(keyword));
       } catch (e) {
         console.error(e);
         setTracks(null);
@@ -75,8 +64,7 @@ export default function SearchPage() {
       try {
         const artistId = tracks.tracks.at(0)?.artist?.artistId;
         if (!artistId) return;
-        const artistRes = await getArtist(artistId);
-        setArtist(artistRes.data);
+        setArtist(await getArtist(artistId));
       } catch (e) {
         console.error(e);
       }
@@ -140,7 +128,7 @@ export default function SearchPage() {
                   <MenuModal
                     triggerName="+"
                     className={styles.addBtn}
-                    key={track.trackId}
+                    key={track.spotifyId}
                   >
                     <DropdownMenu.Content
                       className={styles.dropdownContent}
@@ -150,8 +138,7 @@ export default function SearchPage() {
                       collisionPadding={3}
                       sticky="always"
                     >
-                      {Array.isArray(playlists) &&
-                        playlists.map((p) => (
+                      {playlists.map((p) => (
                           <DropdownMenu.Item asChild key={p.id}>
                             <button
                               type="button"

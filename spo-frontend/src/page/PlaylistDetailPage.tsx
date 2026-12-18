@@ -4,7 +4,11 @@ import styles from "../features/detail/components/PlaylistDetail.module.css";
 import PlaylistEditModal from "../shared/modals/PlaylistEditModal";
 import type { Visibility } from "../types/playlist";
 import { useAuthStore } from "../shared/auth/authStore";
-import { DEFAULT_THUMBNAIL, resolveImageUrl } from "../utils/image";
+import {
+  DEFAULT_REQUEST_THUMBNAIL,
+  DEFAULT_THUMBNAIL,
+  resolveImageUrl,
+} from "../utils/image";
 import PlaylistMoreBtn from "../features/detail/components/PlaylistMoreBtn/PlaylistMoreBtn";
 import DetailHero from "../features/detail/components/DetailHero/DetailHero";
 import { useDetailPage } from "../features/detail/hooks/useDetailPage";
@@ -21,6 +25,7 @@ export type Detail = {
   thumbnailUrl: string | null;
   visibility: Visibility;
   liked?: boolean;
+  createdAt?: string;
 };
 const isSource = (s: string | undefined): s is Source =>
   s === "playlist" || s === "request";
@@ -63,7 +68,7 @@ export default function PlaylistDetailPage() {
     saveTitle,
     deleteTrack,
     addTrack,
-  } = useDetailPage(validSource, validId);
+  } = useDetailPage(validSource, validId, refreshPlaylists);
 
   const isOwner = userId !== null && detail?.userId === userId;
 
@@ -71,7 +76,12 @@ export default function PlaylistDetailPage() {
 
   const srcThumbnailUrl = thumbnailUrl
     ? `${resolveImageUrl(thumbnailUrl)}?v=${refreshKey}`
-    : DEFAULT_THUMBNAIL;
+    : validSource === "request"
+      ? DEFAULT_REQUEST_THUMBNAIL
+      : DEFAULT_THUMBNAIL;
+
+  const trackCount =
+    (Array.isArray(tracks) ? tracks : tracks?.tracks)?.length ?? 0;
 
   const openModal = () => {
     setModalOpen(true);
@@ -106,7 +116,7 @@ export default function PlaylistDetailPage() {
         isOwner={isOwner}
         source={validSource}
         detail={detail}
-        trackCount={tracks?.tracks?.length ?? 0}
+        trackCount={trackCount}
         moreSlot={
           isOwner ? (
             <PlaylistMoreBtn
@@ -122,23 +132,27 @@ export default function PlaylistDetailPage() {
       />
       <DetailTrackSection
         source={validSource}
+        validId={validId}
         isOwner={isOwner}
         tracks={tracks}
         deleteTrack={deleteTrack}
       />
 
-      <DetailSearchPanel
-        id={validId}
-        searchTracks={searchTracks}
-        searchModalOpen={searchModalOpen}
-        handleCloseSearch={handleCloseSearch}
-        handleSubmit={handleSubmit}
-        search={search}
-        setSearch={setSearch}
-        isSubmitted={isSubmitted}
-        setSearchModalOpen={setSearchModalOpen}
-        addTrack={addTrack}
-      />
+      {/* 곡 추가는 소유자만 가능하다. 남의 것이면 백엔드가 404 를 준다. */}
+      {isOwner && (
+        <DetailSearchPanel
+          id={validId}
+          searchTracks={searchTracks}
+          searchModalOpen={searchModalOpen}
+          handleCloseSearch={handleCloseSearch}
+          handleSubmit={handleSubmit}
+          search={search}
+          setSearch={setSearch}
+          isSubmitted={isSubmitted}
+          setSearchModalOpen={setSearchModalOpen}
+          addTrack={addTrack}
+        />
+      )}
       <PlaylistEditModal
         isOpen={modalOpen}
         onClose={closeModal}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { UserTasteProfileResponse } from "../../../types/profile";
 import { addTasteProfile } from "../api/UserTasteProfileApi";
+import { getErrorMessage } from "../../../shared/api/errorMessage";
 import { useAnswerStore } from "../config/answerStore";
 import { QnA } from "../config/balanceGameQnA";
 import styles from "../components/BalanceGameResultPage.module.css";
@@ -8,6 +9,7 @@ import styles from "../components/BalanceGameResultPage.module.css";
 export default function BalanceGameResultPage() {
   const [result, setResult] = useState<UserTasteProfileResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const summaryLines =
     result?.profileSummary
       ?.split(/(?<=[.!?।。！？])\s+/)
@@ -16,17 +18,24 @@ export default function BalanceGameResultPage() {
     try {
       if (isLoading) return;
       setIsLoading(true);
+      setErrorMessage("");
       const payloadAnswers = useAnswerStore
         .getState()
         .answers.filter((a): a is NonNullable<typeof a> => a !== null);
       if (payloadAnswers.length !== QnA.length) {
+        setErrorMessage("모든 질문에 답한 뒤 다시 시도해주세요.");
         return;
       }
-      console.log("제출할 답변들:", payloadAnswers);
       const response = await addTasteProfile({ answers: payloadAnswers });
       setResult(response);
     } catch (error) {
       console.error("Failed to submit taste profile:", error);
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          "결과를 만들지 못했어요. 잠시 후 다시 시도해주세요.",
+        ),
+      );
     } finally {
       setIsLoading(false);
     }
@@ -60,6 +69,9 @@ export default function BalanceGameResultPage() {
               <p className={styles.panelDescription}>
                 8개의 답변을 바탕으로 취향 요약과 웰컴 뮤직을 준비합니다.
               </p>
+              {errorMessage && (
+                <p className={styles.panelDescription}>{errorMessage}</p>
+              )}
               <button
                 className={styles.primaryBtn}
                 type="button"

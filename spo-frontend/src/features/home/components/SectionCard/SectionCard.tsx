@@ -6,10 +6,6 @@ import { guestSections, sections } from '../../config/section.config'
 import type { YesterdayDailyTrack } from '../../../../types/dailyTrack'
 import PlaylistResSectionCard from '../PlaylistResSectionCard/PlaylistResSectionCard'
 import DailyTrackResSectionCard from '../DailyTrackResSectionCard/DailyTrackResSectionCard'
-import type {
-  PlaylistDetails,
-  PopularPlaylist,
-} from '../../../../types/playlist'
 
 interface SectionCardProps {
   sectionId: number
@@ -18,11 +14,7 @@ interface SectionCardProps {
   auth: boolean
 }
 
-type responseType =
-  | SectionItem
-  | YesterdayDailyTrack
-  | PlaylistDetails
-  | PopularPlaylist
+type responseType = SectionItem | YesterdayDailyTrack
 
 export default function SectionCard({
   sectionId,
@@ -45,14 +37,18 @@ export default function SectionCard({
   useEffect(() => {
     const fetchData = async () => {
       if (!section) return
-      const res = await section.fetch()
-      setItems(res)
+      try {
+        setItems(await section.fetch())
+      } catch (error) {
+        console.error(error)
+        setItems([])
+      }
     }
     fetchData()
   }, [section])
 
-  const sectionTitle = sections.at(sectionIdx)?.title ?? ''
-  const sectionDescription = sections.at(sectionIdx)?.description ?? ''
+  const sectionTitle = section?.title ?? ''
+  const sectionDescription = section?.description ?? ''
 
   return (
     <section

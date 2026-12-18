@@ -1,121 +1,92 @@
 import { api } from "../../../shared/api/client";
-import type { TrackCreateRequestDto } from "../../../types/track";
+import type {
+  Request,
+  RequestDetail,
+  RequestFeedItem,
+  RequestTrack,
+  RequestTrackRating,
+} from "../../../types/request";
+import type {
+  RecommendedTrackItem,
+  TrackCreateRequestDto,
+} from "../../../types/track";
 
 //get
-export async function getAllRequests() {
-  try {
-    const requests = await api.get(`/requests/feed`);
-    console.log("요청", requests.data);
-    return requests;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+export async function getRequestFeed(page = 0, size = 10) {
+  const res = await api.get<RequestFeedItem[]>(`/requests/feed`, {
+    params: { page, size },
+  });
+  return res.data;
 }
 
 export async function getMyRequests() {
-  try {
-    const requests = await api.get(`/requests/me`);
-    return requests;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<Request[]>(`/requests/me`);
+  return res.data;
 }
 
-export async function getMyRequestDetails(requestId: number) {
-  try {
-    const details = await api.get(`/requests/me/${requestId}`);
-    return details;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
-}
-
-export async function getRequestFeedDetails(requestId: number) {
-  try {
-    const details = await api.get(`/requests/${requestId}`);
-    return details;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+export async function getRequestDetails(requestId: number) {
+  const res = await api.get<RequestDetail>(`/requests/${requestId}`);
+  return res.data;
 }
 
 export async function getRequestTracks(requestId: number) {
-  try {
-    const tracks = await api.get(`/requests/${requestId}/tracks`);
-    return tracks;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<RecommendedTrackItem[]>(
+    `/requests/${requestId}/tracks`,
+  );
+  return res.data;
 }
 
 //post
 export async function addRequest(prompt: string) {
-  try {
-    const data = { prompt };
-    const response = await api.post(`/requests`, data);
-    return response.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.post<RequestDetail>(`/requests`, { prompt });
+  return res.data;
 }
 
-export function uploadRequestThumbnail(requestId: number, file: File) {
+export async function uploadRequestThumbnail(requestId: number, file: File) {
   const form = new FormData();
   form.append("file", file);
-
-  return api.post(`/requests/${requestId}/thumbnail`, form, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const res = await api.post<Request>(`/requests/${requestId}/thumbnail`, form);
+  return res.data;
 }
 
 export async function addTrackToRequest(
   requestId: number,
   dto: TrackCreateRequestDto,
 ) {
-  try {
-    const response = await api.post(`/requests/${requestId}/tracks`, dto);
-    return response;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.post<RequestTrack>(
+    `/requests/${requestId}/tracks`,
+    dto,
+  );
+  return res.data;
 }
 
 //delete
 export async function deleteRequest(requestId: number) {
-  try {
-    const res = await api.delete(`/requests/${requestId}`);
-    console.log(res);
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  await api.delete(`/requests/${requestId}`);
 }
 
 export async function deleteTrackByRequest(requestId: number, trackId: number) {
-  try {
-    const res = await api.delete(`/requests/${requestId}/tracks/${trackId}`);
-    console.log(res);
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  await api.delete(`/requests/${requestId}/tracks/${trackId}`);
 }
 
 //patch
+// 백엔드가 생성과 수정에 같은 DTO 를 써서 새 제목을 prompt 필드로 보낸다.
 export async function updateRequestTitle(requestId: number, title: string) {
-  try {
-    const data = { title };
-    const res = await api.patch(`/requests/${requestId}`, data);
-    return res;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.patch<RequestDetail>(`/requests/${requestId}`, {
+    prompt: title,
+  });
+  return res.data;
+}
+
+//put
+export async function rateTrackByRequest(
+  requestId: number,
+  trackId: number,
+  rating: number,
+) {
+  const res = await api.put<RequestTrackRating>(
+    `/requests/${requestId}/tracks/${trackId}/rating`,
+    { rating },
+  );
+  return res.data;
 }

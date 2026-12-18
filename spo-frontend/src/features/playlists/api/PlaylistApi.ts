@@ -1,180 +1,115 @@
 import { api } from "../../../shared/api/client";
+import type {
+  LikedPlaylist,
+  Page,
+  Playlist,
+  PlaylistDetails,
+  PlaylistLikeStatus,
+  PlaylistTrack,
+  PopularPlaylist,
+  Visibility,
+} from "../../../types/playlist";
+import type { MyTrack } from "../../../types/search";
 import type { TrackCreateRequestDto } from "../../../types/track";
 
 // get
 export async function getMyPlaylists() {
-  try {
-    const playlists = await api.get(`/playlists`);
-    return playlists.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<PlaylistDetails[]>(`/playlists`);
+  return res.data;
 }
 
+// 모든 사용자의 공개 플레이리스트. 로그인 없이 부를 수 있는 유일한 조회 API.
 export async function getPublicPlaylists(page: number, size: number) {
-  try {
-    const params = { page, size };
-    const playlists = await api.get(`/public/playlists`, { params });
-    return playlists;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
-}
-
-export async function getAuthPublicPlaylists(page: number, size: number) {
-  try {
-    const params = { page, size };
-    const playlists = await api.get(`/public/playlists/me`, { params });
-    return playlists.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<Page<Playlist>>(`/public/playlists`, {
+    params: { page, size },
+  });
+  return res.data.content;
 }
 
 export async function getPlaylistDetails(playlistId: number) {
-  try {
-    const details = await api.get(`/playlists/${playlistId}`);
-    return details;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<PlaylistDetails>(`/playlists/${playlistId}`);
+  return res.data;
 }
 
 export async function getPlaylistTracks(playlistId: number) {
-  try {
-    const tracks = await api.get(`/playlists/${playlistId}/tracks`);
-    return tracks;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<MyTrack[]>(`/playlists/${playlistId}/tracks`);
+  return res.data;
 }
 
 export async function getLikedPlaylists() {
-  try {
-    const playlists = await api.get(`/users/me/liked-playlists`);
-    return playlists.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<LikedPlaylist[]>(`/users/me/liked-playlists`);
+  return res.data;
 }
 
 export async function getPopularPlaylists(page: number, size: number) {
-  try {
-    const params = { page, size };
-    const playlists = await api.get(`/playlists/popular`, { params });
-    return playlists.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<PopularPlaylist[]>(`/playlists/popular`, {
+    params: { page, size },
+  });
+  return res.data;
 }
 
 //post
 export async function addPlaylist(title: string) {
-  try {
-    const data = { title };
-    const response = await api.post(`/playlists`, data);
-    return response;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.post<Playlist>(`/playlists`, { title });
+  return res.data;
 }
 
-export function uploadPlaylistThumbnail(playlistId: number, file: File) {
+export async function uploadPlaylistThumbnail(playlistId: number, file: File) {
   const form = new FormData();
   form.append("file", file);
-
-  return api.post(`/playlists/${playlistId}/thumbnail`, form, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const res = await api.post<Playlist>(
+    `/playlists/${playlistId}/thumbnail`,
+    form,
+  );
+  return res.data;
 }
 
 export async function addTrackToPlaylist(
   playlistId: number,
   dto: TrackCreateRequestDto,
 ) {
-  try {
-    const response = await api.post(`/playlists/${playlistId}/tracks`, dto);
-    return response;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.post<PlaylistTrack>(
+    `/playlists/${playlistId}/tracks`,
+    dto,
+  );
+  return res.data;
 }
 
 export async function addPlaylistLike(playlistId: number) {
-  try {
-    const response = await api.post(`/playlists/${playlistId}/likes`);
-    return response.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.post<PlaylistLikeStatus>(
+    `/playlists/${playlistId}/likes`,
+  );
+  return res.data;
 }
 
 // delete
 export async function deletePlaylist(playlistId: number) {
-  try {
-    const res = await api.delete(`/playlists/${playlistId}`);
-    console.log(res);
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  await api.delete(`/playlists/${playlistId}`);
 }
 
 export async function deleteTrackByPlaylist(
   playlistId: number,
   trackId: number,
 ) {
-  try {
-    const res = await api.delete(`/playlists/${playlistId}/tracks/${trackId}`);
-    console.log(res);
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  await api.delete(`/playlists/${playlistId}/tracks/${trackId}`);
 }
 
 export async function deletePlaylistLike(playlistId: number) {
-  try {
-    const res = await api.delete(`/playlists/${playlistId}/likes`);
-    console.log(res);
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  await api.delete(`/playlists/${playlistId}/likes`);
 }
 
 // patch
 export async function updatePlaylistTitle(playlistId: number, title: string) {
-  try {
-    const data = { title };
-    const res = await api.patch(`/playlists/${playlistId}`, data);
-    return res;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.patch<Playlist>(`/playlists/${playlistId}`, { title });
+  return res.data;
 }
 
 export async function updatePlaylistVisibility(
   playlistId: number,
-  visibility: string,
+  visibility: Visibility,
 ) {
-  try {
-    const data = { visibility };
-    const res = await api.patch(`/playlists/${playlistId}/visibility`, data);
-    return res;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.patch<Playlist>(`/playlists/${playlistId}/visibility`, {
+    visibility,
+  });
+  return res.data;
 }

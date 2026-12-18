@@ -1,11 +1,20 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Detail } from "../../../page/PlaylistDetailPage";
 import { createDetailSourceAdapter } from "../services/detailSourceAdapter";
-import type { SpotifyTrack, Track } from "../../../types/track";
+import type {
+  RecommendedTrackItem,
+  SpotifyTrack,
+  Track,
+} from "../../../types/track";
+
+// 요청 썸네일은 생성 후 백그라운드에서 만들어진다(10초 이상). 새로 만든 요청만 잠시 기다린다.
+const THUMBNAIL_WAIT_MS = 2 * 60 * 1000;
+const THUMBNAIL_POLL_MS = 5 * 1000;
 
 export function useDetailPage(
   source: "playlist" | "request" | null,
   id: number | null,
+  onThumbnailReady: () => void,
 ) {
   const adapter = useMemo(() => {
     if (!source) return null;
@@ -14,7 +23,9 @@ export function useDetailPage(
   }, [source]);
   const [isLoading, setIsLoading] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
-  const [tracks, setTracks] = useState<Track | null>(null);
+  const [tracks, setTracks] = useState<Track | RecommendedTrackItem[] | null>(
+    null,
+  );
 
   const reload = useCallback(async () => {
     if (!adapter || !id) return;
@@ -28,27 +39,65 @@ export function useDetailPage(
       setTracks(trackData);
     } catch (e) {
       console.error(e);
+      // 이전 상세가 남아 있으면 다른 페이지의 내용이 보인다.
+      setDetail(null);
+      setTracks(null);
     } finally {
       setIsLoading(false);
     }
   }, [adapter, id]);
 
+  const createdAt = detail?.createdAt;
+  const waitingThumbnail =
+    source === "request" && !!createdAt && !detail?.thumbnailUrl;
+
+  useEffect(() => {
+    if (!adapter || !id || !waitingThumbnail || !createdAt) return;
+    const deadline = new Date(createdAt).getTime() + THUMBNAIL_WAIT_MS;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const schedule = () => {
+      if (cancelled || Date.now() >= deadline) return;
+      timer = window.setTimeout(async () => {
+        try {
+          const next = await adapter.getDetail(id);
+          if (cancelled) return;
+          if (next.thumbnailUrl) {
+            setDetail(next);
+            onThumbnailReady();
+            return;
+          }
+        } catch (e) {
+          console.error(e);
+          return;
+        }
+        schedule();
+      }, THUMBNAIL_POLL_MS);
+    };
+    schedule();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [adapter, id, waitingThumbnail, createdAt, onThumbnailReady]);
+
+  // 저장 후 새로고침은 수정 모달의 onSave 에서 한 번만 한다.
   const saveThumbnail = useCallback(
     async (file: File) => {
       if (!adapter || !id) return;
       await adapter.uploadThumbnail(id, file);
-      await reload();
     },
-    [adapter, id, reload],
+    [adapter, id],
   );
 
   const saveTitle = useCallback(
     async (title: string) => {
       if (!adapter || !id) return;
       await adapter.updateTitle(id, title);
-      await reload();
     },
-    [adapter, id, reload],
+    [adapter, id],
   );
 
   const deleteTrack = useCallback(

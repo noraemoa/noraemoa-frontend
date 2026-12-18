@@ -51,7 +51,7 @@ export const QnA: BalanceGameConfig[] = [
     id: 4,
     question: "더 중요한 건?",
     choice_1: { choiceText: "가사", choiceKey: "important_lyrics" },
-    choice_2: { choiceText: "멜로디", choiceKey: "important_melody" },
+    choice_2: { choiceText: "멜로디", choiceKey: "important_vibe" },
   },
   {
     id: 5,

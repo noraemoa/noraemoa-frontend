@@ -9,8 +9,7 @@ export function useTrackSearch() {
   const [isSubmitted, setSubmit] = useState(false);
 
   const fetchTracks = async (keyword: string) => {
-    const tracksRes = await searchTrack(keyword);
-    setSearchTracks(tracksRes.data);
+    setSearchTracks(await searchTrack(keyword));
   };
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

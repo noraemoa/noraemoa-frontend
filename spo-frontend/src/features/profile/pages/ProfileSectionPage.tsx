@@ -5,7 +5,7 @@ import { type ProfileSectionItem } from "../../../types/section";
 import { profileSections } from "../config/profileSection.config";
 import type { LikedTrackItem } from "../../../types/track";
 import type { LikedPlaylist, Playlist } from "../../../types/playlist";
-import { DEFAULT_THUMBNAIL } from "../../../utils/image";
+import { resolveImageUrl } from "../../../utils/image";
 
 export default function ProfileSectionPage() {
   const { id } = useParams();
@@ -17,7 +17,7 @@ export default function ProfileSectionPage() {
   const navigate = useNavigate();
 
   const handleDetail = (id: number) => {
-    if (section?.title !== "liked-track") navigate(`/detail/playlist/${id}`);
+    if (section?.kind !== "liked-track") navigate(`/detail/playlist/${id}`);
   };
 
   useEffect(() => {
@@ -99,13 +99,13 @@ export default function ProfileSectionPage() {
                     <div className={styles.thumbnailWrap}>
                       {section?.kind === "liked-track" ? (
                         <img
-                          src={item.imageUrl || DEFAULT_THUMBNAIL}
+                          src={resolveImageUrl(item.imageUrl)}
                           alt={item.name}
                           className={styles.thumbnail}
                         />
                       ) : (
                         <img
-                          src={item.imageUrl || DEFAULT_THUMBNAIL}
+                          src={resolveImageUrl(item.imageUrl)}
                           alt={item.name}
                           className={styles.thumbnail}
                         />

@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import type { RequestFeedItem } from "../types/request";
-import { addRequest, getAllRequests } from "../features/request/api/RequestApi";
-import { DEFAULT_THUMBNAIL, resolveImageUrl } from "../utils/image";
+import { addRequest, getRequestFeed } from "../features/request/api/RequestApi";
+import { DEFAULT_REQUEST_THUMBNAIL, resolveImageUrl } from "../utils/image";
 import styles from "../features/community/components/CommunityHome/CommunityHome.module.css";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { formatFeedTime } from "../utils/time";
+import { getErrorMessage } from "../shared/api/errorMessage";
+import Toast from "../shared/components/Toast/Toast";
 import PageTabs from "../shared/components/PageTabs";
 
 export default function CommunityHome() {
-  const { playlistVersion } = useOutletContext<{
+  const { refreshPlaylists, playlistVersion } = useOutletContext<{
     refreshPlaylists: () => void;
     playlistVersion: number;
   }>();
@@ -19,23 +21,12 @@ export default function CommunityHome() {
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestPrompt, setRequestPrompt] = useState("");
   const [isSubmitted, setSubmit] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
       setIsLoading(true);
-      const res = await getAllRequests();
-      const mapped: RequestFeedItem[] = (res.data as RequestFeedItem[]).map(
-        (r) => ({
-          id: r.id,
-          username: r.username,
-          title: r.title,
-          thumbnailUrl: r.thumbnailUrl,
-          keywords: r.keywords,
-          trackCount: r.trackCount,
-          createdAt: r.createdAt,
-        }),
-      );
-      setRequests(mapped);
+      setRequests(await getRequestFeed());
     } catch (error) {
       console.error(error);
       setRequests([]);
@@ -57,9 +48,17 @@ export default function CommunityHome() {
       const res = await addRequest(requestPrompt);
       setRequestPrompt("");
       setRequestModalOpen(false);
+      refreshPlaylists();
       navigate(`/detail/request/${res.id}`);
     } catch (err) {
       console.error(err);
+      setToastMessage(
+        getErrorMessage(
+          err,
+          "요청을 만들지 못했어요. 잠시 후 다시 시도해주세요.",
+        ),
+      );
+      setTimeout(() => setToastMessage(null), 2500);
     } finally {
       setSubmit(false);
     }
@@ -113,6 +112,7 @@ export default function CommunityHome() {
                 value={requestPrompt}
                 onChange={(e) => setRequestPrompt(e.target.value)}
                 placeholder="예: 비 오는 날 밤에 듣기 좋은 잔잔한 플리 추천해주세요"
+                maxLength={500}
                 required
               />
               <button
@@ -156,7 +156,7 @@ export default function CommunityHome() {
             {requests.map((request) => {
               const srcThumbnailUrl = request.thumbnailUrl
                 ? `${resolveImageUrl(request.thumbnailUrl)}?v=${playlistVersion}`
-                : DEFAULT_THUMBNAIL;
+                : DEFAULT_REQUEST_THUMBNAIL;
               return (
                 <article
                   key={request.id}
@@ -196,6 +196,8 @@ export default function CommunityHome() {
           </div>
         )}
       </section>
+
+      {toastMessage && <Toast message={toastMessage} />}
     </div>
   );
 }

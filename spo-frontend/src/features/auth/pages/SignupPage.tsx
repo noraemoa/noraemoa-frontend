@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { login, signup } from "../api/authApi";
 import { useNavigate } from "react-router-dom";
+import { getErrorMessage } from "../../../shared/api/errorMessage";
 import styles from "../components/SignupPage.module.css";
 
 export default function SignupPage() {
@@ -27,7 +28,10 @@ export default function SignupPage() {
     } catch (err) {
       console.error(err);
       setErrorMessage(
-        "회원가입에 실패했습니다. 입력한 정보를 다시 확인해 주세요.",
+        getErrorMessage(
+          err,
+          "회원가입에 실패했습니다. 입력한 정보를 다시 확인해 주세요.",
+        ),
       );
     } finally {
       setSubmit(false);

@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import type { UserResponse } from "../types/user";
 import { getMyInfo, updateUsername } from "../features/user/api/UserApi";
 import { type LikedTrackItem } from "../types/track";
 import { getLikedTracks } from "../features/track/api/TrackApi";
 import type { LikedPlaylist, Playlist } from "../types/playlist";
 import {
   getLikedPlaylists,
-  getPublicPlaylists,
+  getMyPlaylists,
 } from "../features/playlists/api/PlaylistApi";
-import { DEFAULT_THUMBNAIL } from "../utils/image";
+import { DEFAULT_THUMBNAIL, resolveImageUrl } from "../utils/image";
 import styles from "../features/profile/components/ProfilePage.module.css";
-import type { DailyTrackStreak } from "../types/dailyTrack";
 import { getCurrentStreak } from "../features/dailyTrack/api/DailyTrackApi";
 import { useNavigate } from "react-router-dom";
 
@@ -32,7 +30,7 @@ export default function ProfilePage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const res = await updateUsername(draftUsername);
-    const nextUsername = res.username ?? draftUsername;
+    const nextUsername = res.username;
     setUsername(nextUsername);
     setDraftUsername(nextUsername);
     setIsEditingName(false);
@@ -49,36 +47,30 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const fetchMyInfo = async () => {
-      const resData: UserResponse = await getMyInfo();
+      const resData = await getMyInfo();
       setUsername(resData.username);
       setDraftUsername(resData.username);
     };
 
     const fetchTrackAndPlaylist = async () => {
-      const [tracksRes, publicPlaylistsRes, likedPlaylistsRes, streakRes] =
+      const [tracksRes, myPlaylistsRes, likedPlaylistsRes, streakRes] =
         await Promise.all([
           getLikedTracks(),
-          getPublicPlaylists(0, 10),
+          getMyPlaylists(),
           getLikedPlaylists(),
           getCurrentStreak(),
         ]);
 
-      const publicPlaylistsData: Playlist[] =
-        publicPlaylistsRes.data.content.map((p: Playlist) => ({
-          id: p.id,
-          title: p.title,
-          creator: p.username,
-          thumbnailUrl: p.thumbnailUrl ?? null,
-        }));
-
       setLikedTracks(tracksRes.slice(0, 10));
-      setPublicPlaylists(publicPlaylistsData.slice(0, 10));
+      setPublicPlaylists(
+        myPlaylistsRes.filter((p) => p.visibility === "PUBLIC").slice(0, 10),
+      );
       setLikedPlaylists(likedPlaylistsRes.slice(0, 10));
-      setStreak((streakRes as DailyTrackStreak).currentStreak);
+      setStreak(streakRes.currentStreak);
     };
 
-    fetchMyInfo();
-    fetchTrackAndPlaylist();
+    fetchMyInfo().catch(console.error);
+    fetchTrackAndPlaylist().catch(console.error);
   }, []);
 
   return (
@@ -191,7 +183,7 @@ export default function ProfilePage() {
                 >
                   <div className={styles.thumbnailWrap}>
                     <img
-                      src={p.thumbnailUrl || DEFAULT_THUMBNAIL}
+                      src={resolveImageUrl(p.thumbnailUrl)}
                       alt={p.title}
                       className={styles.thumbnail}
                     />
@@ -234,7 +226,7 @@ export default function ProfilePage() {
                 >
                   <div className={styles.thumbnailWrap}>
                     <img
-                      src={p.thumbnailUrl || DEFAULT_THUMBNAIL}
+                      src={resolveImageUrl(p.thumbnailUrl)}
                       alt={p.playlistTitle}
                       className={styles.thumbnail}
                     />

@@ -1,5 +1,8 @@
 import type { Request } from '../../../../types/request'
-import { DEFAULT_REQUEST_THUMBNAIL } from '../../../../utils/image'
+import {
+  DEFAULT_REQUEST_THUMBNAIL,
+  resolveImageUrl,
+} from '../../../../utils/image'
 import styles from '../shared/SidebarList.module.css'
 import { NavLink } from 'react-router-dom'
 
@@ -35,7 +38,7 @@ export default function RequestPlaylistSide({
             <img
               src={
                 request.thumbnailUrl
-                  ? `${import.meta.env.VITE_API_URL}${request.thumbnailUrl}?v=${playlistVersion}`
+                  ? `${resolveImageUrl(request.thumbnailUrl)}?v=${playlistVersion}`
                   : DEFAULT_REQUEST_THUMBNAIL
               }
               alt={request.title}

@@ -4,6 +4,7 @@ import HomePage from "../page/HomePage.tsx";
 import PlaylistDetailPage from "../page/PlaylistDetailPage.tsx";
 import NotFound from "../page/NotFound.tsx";
 import CommunityHome from "../page/CommunityHome.tsx";
+import RequireAuth from "../shared/components/RequireAuth.tsx";
 import SectionPage from "../features/home/pages/SectionPage/SectionPage.tsx";
 import LoginPage from "../features/auth/pages/LoginPage.tsx";
 import ProfilePage from "../page/ProfilePage.tsx";
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/me/taste-profile/",
+    element: <RequireAuth />,
     children: [
       {
         path: ":id",
@@ -45,32 +47,37 @@ export const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
-        path: "detail/:source/:id",
-        element: <PlaylistDetailPage />,
-      },
-      {
-        path: "community",
-        element: <CommunityHome />,
-      },
-      {
         path: "section/:id",
         element: <SectionPage />,
       },
       {
-        path: "profile",
-        element: <ProfilePage />,
-      },
-      {
-        path: "me/:id",
-        element: <ProfileSectionPage />,
-      },
-      {
-        path: "search/:id",
-        element: <SearchPage />,
-      },
-      {
-        path: "today",
-        element: <DailyTrackPage />,
+        element: <RequireAuth />,
+        children: [
+          {
+            path: "detail/:source/:id",
+            element: <PlaylistDetailPage />,
+          },
+          {
+            path: "community",
+            element: <CommunityHome />,
+          },
+          {
+            path: "profile",
+            element: <ProfilePage />,
+          },
+          {
+            path: "me/:id",
+            element: <ProfileSectionPage />,
+          },
+          {
+            path: "search/:id",
+            element: <SearchPage />,
+          },
+          {
+            path: "today",
+            element: <DailyTrackPage />,
+          },
+        ],
       },
     ],
   },

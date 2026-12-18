@@ -1,20 +1,17 @@
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-
-import styles from './DetailTrackSection.module.css'
-import type { Track } from '../../../../types/track'
-import {
-  getTrackMenuActions,
-  type TrackMenuAction,
-} from '../../policies/trackMenuActions'
-import { useEffect, useState } from 'react'
-import TrackLikeBtn from '../../../../shared/components/TrackLikeBtn'
-import TrackRatingBtn from '../../../../shared/components/TrackRatingBtn/TrackRatingBtn'
+import styles from "./DetailTrackSection.module.css";
+import type { RecommendedTrackItem, Track } from "../../../../types/track";
+import { useEffect, useState } from "react";
+import { rateTrackByRequest } from "../../../request/api/RequestApi";
+import RequestDetailTrackSection from "../RequestDetailTrackSection/RequestDetailTrackSection";
+import PlaylistDetailTrackSection from "../PlaylistDetailTrackSection/PlaylistDetailTrackSection";
 
 interface DetailTrackSectionProps {
-  source: string | null
-  isOwner: boolean
-  tracks: Track | null
-  deleteTrack: (trackId: number) => Promise<void>
+  source: string | null;
+  validId: number | null;
+  isOwner: boolean;
+  // 요청이면 배열, 플레이리스트면 Track
+  tracks: Track | RecommendedTrackItem[] | null;
+  deleteTrack: (trackId: number) => Promise<void>;
 }
 
 export default function DetailTrackSection({
@@ -22,34 +19,50 @@ export default function DetailTrackSection({
   isOwner,
   tracks,
   deleteTrack,
+  validId,
 }: DetailTrackSectionProps) {
-  const [localTracks, setLocalTracks] = useState<Track | null>(tracks)
-  const [trackRate, setTrackRate] = useState(0)
+  const [localTracks, setLocalTracks] = useState(tracks);
+
   useEffect(() => {
-    setLocalTracks(tracks)
-  }, [tracks])
+    setLocalTracks(tracks);
+  }, [tracks]);
 
   const handleSetLocalTracks = (liked: boolean, spotifyId: string) => {
     setLocalTracks((prev) => {
-      if (!prev?.tracks) return prev
+      if (!prev) return prev;
+
+      if (Array.isArray(prev)) {
+        return prev.map((item) =>
+          item.spotifyId === spotifyId ? { ...item, liked: !liked } : item,
+        );
+      }
 
       return {
         ...prev,
-        tracks: prev.tracks.map((item) => ({
-          track:
-            item.track.spotifyId === spotifyId
-              ? { ...item.track, liked: !liked }
-              : item.track,
-          artist: item.artist,
-        })),
-      }
-    })
-  }
+        tracks: prev.tracks.map((item) =>
+          item.track.spotifyId === spotifyId
+            ? { ...item, track: { ...item.track, liked: !liked } }
+            : item,
+        ),
+      };
+    });
+  };
 
-  const handleRateTrack = (spotifyId: string, value: number) => {
-    setTrackRate(value)
-    console.log('rate track', spotifyId, value)
-  }
+  const handleRateTrack = async (trackId: number, value: number) => {
+    if (!validId) return;
+    try {
+      const { rating } = await rateTrackByRequest(validId, trackId, value);
+      setLocalTracks((prev) =>
+        Array.isArray(prev)
+          ? prev.map((item) =>
+              item.trackId === trackId ? { ...item, rating } : item,
+            )
+          : prev,
+      );
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   return (
     <div className={styles.body}>
@@ -64,88 +77,25 @@ export default function DetailTrackSection({
       </div>
 
       <div className={styles.trackList}>
-        {localTracks?.tracks?.map((track, idx) => {
-          const actions: TrackMenuAction[] = getTrackMenuActions({
-            source,
-            isOwner,
-            trackId: track.track.trackId ?? null,
-            onDeleteTrack: deleteTrack,
-          })
-          return (
-            <div key={track.track.trackId} className={styles.trackRow}>
-              <div className={styles.colIndex}>{idx + 1}</div>
-              <div className={styles.colTitle}>
-                <div className={styles.trackName}>{track.track.name}</div>
-              </div>
-              <div className={styles.colMeta}>
-                {track.track.artistName ?? '-'}
-              </div>
-              <div className={styles.colRight}>
-                <span className={styles.duration}>
-                  {Math.floor(track.track.durationMs / 60000)}:
-                  {Math.floor((track.track.durationMs % 60000) / 1000)
-                    .toString()
-                    .padStart(2, '0')}
-                </span>
-              </div>
-
-              <div>
-                <TrackRatingBtn
-                  rating={trackRate ?? 0}
-                  onRate={(value) =>
-                    handleRateTrack(track.track.spotifyId ?? '', value)
-                  }
-                  className={styles.ratingBtn}
-                />
-              </div>
-
-              <TrackLikeBtn
-                isLike={track.track.liked}
-                trackDto={{
-                  spotifyId: track.track.spotifyId,
-                  name: track.track.name,
-                  artist: track.artist?.name,
-                  album: track.track.album,
-                  imageUrl: track.track.imageUrl,
-                  durationMs: track.track.durationMs,
-                }}
-                handleSetLocalTracks={handleSetLocalTracks}
-                className={styles.likeBtn}
-              />
-
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild>
-                  <button className={styles.moreButton}>•••</button>
-                </DropdownMenu.Trigger>
-
-                <DropdownMenu.Content
-                  className={styles.dropdownContent}
-                  side="bottom"
-                  align="end"
-                  sideOffset={19}
-                  collisionPadding={3}
-                  sticky="always"
-                >
-                  {actions.map((a) => (
-                    <DropdownMenu.Item asChild key={a.key}>
-                      <button
-                        type="button"
-                        className={styles.menuItem}
-                        onClick={a.onSelect}
-                      >
-                        {a.label}
-                      </button>
-                    </DropdownMenu.Item>
-                  ))}
-                  <DropdownMenu.Separator
-                    className={styles.dropdownSeparator}
-                  />
-                </DropdownMenu.Content>
-              </DropdownMenu.Root>
-            </div>
-          )
-        })}
+        {Array.isArray(localTracks) ? (
+          <RequestDetailTrackSection
+            source={source}
+            isOwner={isOwner}
+            deleteTrack={deleteTrack}
+            tracks={localTracks}
+            handleRateTrack={handleRateTrack}
+            handleSetLocalTracks={handleSetLocalTracks}
+          />
+        ) : (
+          <PlaylistDetailTrackSection
+            source={source}
+            isOwner={isOwner}
+            deleteTrack={deleteTrack}
+            tracks={localTracks}
+            handleSetLocalTracks={handleSetLocalTracks}
+          />
+        )}
       </div>
     </div>
-  )
+  );
 }

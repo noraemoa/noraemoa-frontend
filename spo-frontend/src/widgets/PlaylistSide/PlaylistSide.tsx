@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./PlaylistSide.module.css";
 import { useNavigate } from "react-router-dom";
-import { getMyRequests } from "../../features/request/api/RequestApi";
+import {
+  addRequest,
+  getMyRequests,
+} from "../../features/request/api/RequestApi";
+import { useAuthStore } from "../../shared/auth/authStore";
 import PlaylistCreateModal from "../../shared/modals/PlaylistCreateModal";
 import RequestPlaylistSide from "./components/RequestPlaylistSide/RequestPlaylistSide";
 import type { Request } from "../../types/request";
@@ -44,37 +48,17 @@ export default function PlaylistSide({
 
   const navigate = useNavigate();
 
-  const fetchRequests = useCallback(async () => {
-    const res = await getMyRequests();
-    const mapped: Request[] = (res.data as Request[]).map((r) => ({
-      id: r.id,
-      title: r.title,
-      thumbnailUrl: r.thumbnailUrl ?? null,
-    }));
-    setRequests(mapped);
-  }, []);
-
-  const fetchPlaylists = useCallback(async () => {
-    const res = await getMyPlaylists();
-    const mapped: Playlist[] = (res as Playlist[]).map((p) => ({
-      id: p.id,
-      userId: p.userId,
-      username: p.username,
-      code: p.code,
-      title: p.title,
-      thumbnailUrl: p.thumbnailUrl ?? null,
-      visibility: p.visibility,
-    }));
-    setPlaylists(mapped);
-  }, []);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   useEffect(() => {
+    // 비로그인 상태에서는 두 API 모두 401 이다.
+    if (!isAuthenticated) return;
     const fetchLists = async () => {
       try {
         if (selectedKind === "playlist") {
-          await fetchPlaylists();
+          setPlaylists(await getMyPlaylists());
         } else {
-          await fetchRequests();
+          setRequests(await getMyRequests());
         }
       } catch (err) {
         console.error(err);
@@ -82,12 +66,12 @@ export default function PlaylistSide({
     };
 
     fetchLists();
-  }, [selectedKind, fetchRequests, fetchPlaylists, playlistVersion]);
+  }, [selectedKind, isAuthenticated, playlistVersion]);
 
   const handleSidebar = () => setSidebarCollapsed((s) => !s);
   const closeModal = () => setActiveModal(null);
 
-  const addApi = activeModal === "playlist" ? addPlaylist : null;
+  const addApi = activeModal === "request" ? addRequest : addPlaylist;
 
   const handleCreated = async (newId: number) => {
     refreshPlaylists();
@@ -182,14 +166,13 @@ export default function PlaylistSide({
             </DropdownMenu.Content>
           </MenuModal>
 
-          {addApi && (
-            <PlaylistCreateModal
-              isOpen={activeModal !== null}
-              onClose={closeModal}
-              onCreated={handleCreated}
-              addApi={addApi}
-            />
-          )}
+          <PlaylistCreateModal
+            isOpen={isAuthenticated && activeModal !== null}
+            onClose={closeModal}
+            onCreated={handleCreated}
+            addApi={addApi}
+            label={activeModal === "request" ? "요청 내용" : "제목"}
+          />
         </div>
 
         <div className={styles.playlistListWrapper}>

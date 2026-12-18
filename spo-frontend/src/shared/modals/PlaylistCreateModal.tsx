@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import ReactModal from 'react-modal'
-// import { addPlaylist } from '../../features/playlists/api/PlaylistApi'
-import type { AxiosResponse } from 'axios'
-import type { Playlist } from '../../types/playlist'
+import { getErrorMessage } from '../api/errorMessage'
 
 const customModalStyles: ReactModal.Styles = {
   overlay: {
@@ -34,7 +32,8 @@ interface Props {
   isOpen: boolean
   onClose: () => void
   onCreated: (newId: number) => Promise<void> | void
-  addApi: (title: string) => Promise<AxiosResponse<Playlist>>
+  addApi: (title: string) => Promise<{ id: number }>
+  label: string
 }
 
 export default function PlaylistCreateModal({
@@ -42,9 +41,11 @@ export default function PlaylistCreateModal({
   onClose,
   onCreated,
   addApi,
+  label,
 }: Props) {
   const [isSubmitting, setSubmitting] = useState(false)
   const [title, setTitle] = useState('')
+  const [error, setError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -52,11 +53,15 @@ export default function PlaylistCreateModal({
 
     try {
       setSubmitting(true)
+      setError('')
       const res = await addApi(title)
       setTitle('')
-      await onCreated(res.data.id)
+      await onCreated(res.id)
     } catch (err) {
-      console.log('Err: ', err)
+      console.error(err)
+      setError(
+        getErrorMessage(err, '만들지 못했어요. 잠시 후 다시 시도해주세요.')
+      )
     } finally {
       setSubmitting(false)
     }
@@ -72,16 +77,18 @@ export default function PlaylistCreateModal({
       shouldCloseOnOverlayClick={true}
     >
       <form onSubmit={handleSubmit}>
-        <label>title</label>
+        <label>{label}</label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          maxLength={500}
           required
         />
         <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'saving...' : 'submit'}
         </button>
+        {error && <p>{error}</p>}
       </form>
     </ReactModal>
   )

@@ -17,7 +17,7 @@ export default function Header() {
 
     try {
       setSubmit(true)
-      navigate(`/search/${search}`)
+      navigate(`/search/${encodeURIComponent(search)}`)
       setSearch('')
     } catch (err) {
       console.error(err)
@@ -27,7 +27,11 @@ export default function Header() {
   }
 
   const handleLogout = async () => {
-    await logout()
+    try {
+      await logout()
+    } catch (err) {
+      console.error(err)
+    }
     window.location.href = '/'
   }
   return (

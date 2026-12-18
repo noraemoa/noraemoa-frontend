@@ -1,45 +1,26 @@
 import { api } from "../../../shared/api/client";
-import type { TrackCreateRequestDto } from "../../../types/track";
+import type {
+  LikedTrackItem,
+  Track,
+  TrackCreateRequestDto,
+  TrackLikeStatus,
+} from "../../../types/track";
 
 export async function searchTrack(query: string) {
-  try {
-    const response = await api.get(`/tracks/search`, {
-      params: { q: query },
-    });
-    return response;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<Track>(`/tracks/search`, { params: { q: query } });
+  return res.data;
 }
 
 export async function getLikedTracks() {
-  try {
-    const response = await api.get(`/users/me/liked-tracks`);
-    console.log(response.data);
-    return response.data;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.get<LikedTrackItem[]>(`/users/me/liked-tracks`);
+  return res.data;
 }
 
 export async function addTrackLike(dto: TrackCreateRequestDto) {
-  try {
-    const res = await api.post("/tracks/likes", dto);
-    return res;
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  const res = await api.post<TrackLikeStatus>("/tracks/likes", dto);
+  return res.data;
 }
 
 export async function deleteTrackLike(spotifyId: string) {
-  try {
-    const res = await api.delete(`/tracks/${spotifyId}/likes`);
-    console.log(res);
-  } catch (error) {
-    console.error("Error: " + error);
-    throw error;
-  }
+  await api.delete(`/tracks/${spotifyId}/likes`);
 }

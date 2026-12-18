@@ -1,84 +1,59 @@
-import type { TrackCreateRequestDto } from '../../../types/track'
-import { api } from '../../../shared/api/client'
-import axios from 'axios'
-import type { DailyTrackEmotion } from '../../../types/dailyTrack'
-import type { Month } from '../../../types/calendar'
+import axios from "axios";
+import { api } from "../../../shared/api/client";
+import type { Month } from "../../../types/calendar";
+import type {
+  DailyTrack,
+  DailyTrackEmotion,
+  DailyTrackStreak,
+  YesterdayDailyTrack,
+} from "../../../types/dailyTrack";
+import type { TrackCreateRequestDto } from "../../../types/track";
 
 //get
+// 오늘 등록한 곡이 없으면 백엔드가 404 를 준다.
 export async function getTodayTrack() {
   try {
-    const res = await api.get(`/daily-tracks/today`)
-    return res.data
+    const res = await api.get<DailyTrack>(`/daily-tracks/today`);
+    return res.data;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
-      return null
+      return null;
     }
-    console.log(error)
-    throw error
+    throw error;
   }
 }
 
 export async function getMyDailyTracks() {
-  try {
-    const res = await api.get(`/users/me/daily-tracks`)
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<DailyTrack[]>(`/users/me/daily-tracks`);
+  return res.data;
 }
 
 export async function getCurrentStreak() {
-  try {
-    const res = await api.get(`/users/me/daily-tracks/streak`)
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<DailyTrackStreak>(`/users/me/daily-tracks/streak`);
+  return res.data;
 }
 
 export async function getMonthlyTracks(year: number, month: Month) {
-  try {
-    const res = await api.get(`/users/me/daily-tracks/calendar`, {
-      params: { year, month },
-    })
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<DailyTrack[]>(`/users/me/daily-tracks/calendar`, {
+    params: { year, month },
+  });
+  return res.data;
 }
 
 export async function getYesterdayDailyTracks() {
-  try {
-    const res = await api.get(`/daily-tracks/yesterday`)
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<YesterdayDailyTrack[]>(`/daily-tracks/yesterday`);
+  return res.data;
 }
 
 //put
 export async function saveTodayTrack(dto: TrackCreateRequestDto) {
-  try {
-    const res = await api.put(`/daily-tracks/today`, dto)
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.put<DailyTrack>(`/daily-tracks/today`, dto);
+  return res.data;
 }
 
 export async function saveTodayEmotion(emotion: DailyTrackEmotion) {
-  try {
-    const res = await api.put(`/daily-tracks/today/emotion`, null, {
-      params: { emotion },
-    })
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.put<DailyTrack>(`/daily-tracks/today/emotion`, null, {
+    params: { emotion },
+  });
+  return res.data;
 }

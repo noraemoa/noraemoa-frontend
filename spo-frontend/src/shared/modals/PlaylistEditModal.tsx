@@ -1,7 +1,17 @@
 import React, { useEffect, useState } from 'react'
 import ReactModal from 'react-modal'
 import { DEFAULT_THUMBNAIL } from '../../utils/image'
+import { getErrorMessage } from '../api/errorMessage'
 import styles from './PlaylistEditModal.module.css'
+// 백엔드가 받는 형식과 용량
+const ALLOWED_IMAGE_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+]
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024
+
 interface Props {
   isOpen: boolean
   onClose: () => void
@@ -63,11 +73,17 @@ export default function PlaylistEditModal({
     const file = e.target.files?.[0]
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setError('이미지 파일만 업로드할 수 있어요.')
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setError('PNG, JPG, WEBP, GIF 이미지만 업로드할 수 있어요.')
       e.target.value = ''
       return
     }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError('이미지는 10MB 이하만 업로드할 수 있어요.')
+      e.target.value = ''
+      return
+    }
+    setError(null)
 
     if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl)
     const nextPreview = URL.createObjectURL(file)
@@ -98,7 +114,9 @@ export default function PlaylistEditModal({
       await onSave()
       onClose()
     } catch (err) {
-      setError('업로드에 실패했어요. 잠시 후 다시 시도해주세요.')
+      setError(
+        getErrorMessage(err, '저장에 실패했어요. 잠시 후 다시 시도해주세요.')
+      )
       console.log(err)
     } finally {
       setUploading(false)
@@ -142,7 +160,7 @@ export default function PlaylistEditModal({
 
         <input
           type="file"
-          accept="image/*"
+          accept={ALLOWED_IMAGE_TYPES.join(',')}
           ref={fileInputRef}
           hidden
           onChange={handleFileChange}
@@ -157,6 +175,7 @@ export default function PlaylistEditModal({
             type="text"
             name="name"
             value={newTitle}
+            maxLength={500}
             onChange={(e) => setNewTitle(e.target.value)}
             required
           />

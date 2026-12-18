@@ -1,11 +1,7 @@
-import { api } from '../../../shared/api/client'
+import { api } from "../../../shared/api/client";
+import type { Artist } from "../../../types/search";
 
 export async function getArtist(id: string) {
-  try {
-    const res = await api.get(`/tracks/artist/${id}`)
-    return res
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<Artist>(`/tracks/artist/${id}`);
+  return res.data;
 }

@@ -60,12 +60,16 @@ export default function DetailHero({
 
           <div className={styles.actionRow}>
             {moreSlot}
-            <PlaylistLikeBtn
-              isLike={liked}
-              playlistId={playlistId}
-              className={styles.likeBtn}
-              setLiked={setLiked}
-            />
+            {/* 좋아요는 공개 플레이리스트에만 할 수 있다. 취소는 항상 가능하다. */}
+            {source === 'playlist' &&
+              (detail.visibility === 'PUBLIC' || liked) && (
+                <PlaylistLikeBtn
+                  isLike={liked}
+                  playlistId={playlistId}
+                  className={styles.likeBtn}
+                  setLiked={setLiked}
+                />
+              )}
           </div>
         </div>
       </div>

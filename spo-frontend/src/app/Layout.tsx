@@ -3,13 +3,16 @@ import Header from '../widgets/Header/Header'
 import FooterPlayer from '../widgets/FooterPlayer/FooterPlayer'
 import styles from './Layout.module.css'
 import { Outlet, ScrollRestoration } from 'react-router-dom'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 function Layout() {
   const [playlistVersion, setPlaylistVersion] = useState(0)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
-  const refreshPlaylists = () => setPlaylistVersion((v) => v + 1)
+  const refreshPlaylists = useCallback(
+    () => setPlaylistVersion((v) => v + 1),
+    []
+  )
 
   return (
     <>

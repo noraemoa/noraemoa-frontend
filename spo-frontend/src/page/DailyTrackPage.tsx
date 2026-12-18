@@ -4,7 +4,6 @@ import {
   type DailyTrackEmotionOption,
   type DailyTrack,
   type DailyTrackEmotion,
-  type DailyTrackStreak,
 } from '../types/dailyTrack'
 import {
   getCurrentStreak,
@@ -33,7 +32,11 @@ export default function DailyTrackPage() {
   const [yearMonth, setYearMonth] = useState(getYearMonth())
   const [myMonthlyTracks, setMyMonthlyTracks] = useState<DailyTrack[]>([])
   const [toastMessage, setToastMessage] = useState<string | null>(null)
-  const [todayUpdated, setTodayUpdated] = useState(false)
+
+  const showToast = (message: string) => {
+    setToastMessage(message)
+    setTimeout(() => setToastMessage(null), 2500)
+  }
 
   const fetchTracks = useCallback(async () => {
     try {
@@ -51,7 +54,7 @@ export default function DailyTrackPage() {
       } else {
         setSelectedEmotion(null)
       }
-      setMyDailyTracks(myDailyTracksData.slice(0, 7) ?? null)
+      setMyDailyTracks(myDailyTracksData.slice(0, 7))
     } catch (e) {
       console.error(e)
       setTodayTrack(null)
@@ -74,12 +77,12 @@ export default function DailyTrackPage() {
 
   const handleSaveTodayTrack = async (dto: TrackCreateRequestDto) => {
     try {
-      const streak: DailyTrackStreak = await getCurrentStreak()
-      if (!todayUpdated && streak.currentStreak >= 2)
-        setToastMessage(`${streak.currentStreak}일 연속 기록했어요.`)
-
+      const streak = await getCurrentStreak()
       await saveTodayTrack(dto)
-      setTodayUpdated(true)
+      // 오늘 첫 기록이면 저장 전 연속 일수에 하루가 더해진다.
+      const nextStreak = streak.currentStreak + 1
+      if (!streak.recordedToday && nextStreak >= 2)
+        showToast(`${nextStreak}일 연속 기록했어요.`)
       await fetchTracks()
       await fetchMonthly()
     } catch (err) {
@@ -98,12 +101,7 @@ export default function DailyTrackPage() {
       await fetchTracks()
     } catch (e) {
       if (axios.isAxiosError(e) && e.response?.status === 404) {
-        setToastMessage('노래를 먼저 추가해주세요.')
-
-        setTimeout(() => {
-          setToastMessage(null)
-        }, 2500)
-
+        showToast('노래를 먼저 추가해주세요.')
         return
       }
       console.error(e)

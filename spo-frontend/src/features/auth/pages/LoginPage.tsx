@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { login } from "../api/authApi";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { getErrorMessage } from "../../../shared/api/errorMessage";
 import styles from "../components/LoginPage.module.css";
 
 export default function LoginPage() {
@@ -9,6 +10,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
+  // 로그인이 필요한 페이지에서 넘어왔다면 그 페이지로 돌려보낸다.
+  const from =
+    (useLocation().state as { from?: string } | null)?.from ?? "/";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -20,11 +24,14 @@ export default function LoginPage() {
       await login(email, password);
       setEmail("");
       setPassword("");
-      navigate(`/`);
+      navigate(from, { replace: true });
     } catch (err) {
       console.error(err);
       setErrorMessage(
-        "로그인에 실패했습니다. 이메일과 비밀번호를 확인해주세요.",
+        getErrorMessage(
+          err,
+          "로그인에 실패했습니다. 이메일과 비밀번호를 확인해주세요.",
+        ),
       );
     } finally {
       setSubmit(false);

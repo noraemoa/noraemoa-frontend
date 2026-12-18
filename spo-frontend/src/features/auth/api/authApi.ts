@@ -20,8 +20,12 @@ export async function refresh() {
 }
 
 export async function logout() {
-  await authApi.post("/auth/logout");
-  useAuthStore.getState().clearSession();
+  try {
+    await authApi.post("/auth/logout");
+  } finally {
+    // refresh 쿠키가 이미 없으면 401 이 오지만, 화면에서는 로그아웃되어야 한다.
+    useAuthStore.getState().clearSession();
+  }
 }
 
 export async function signup(

@@ -1,7 +1,8 @@
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import type { SectionItem } from "../../../../types/section";
-import { sections } from "../../config/section.config";
+import { useAuthStore } from "../../../../shared/auth/authStore";
+import { guestSections, sections } from "../../config/section.config";
 import styles from "./SectionPage.module.css";
 import { DEFAULT_THUMBNAIL, resolveImageUrl } from "../../../../utils/image";
 import type { YesterdayDailyTrack } from "../../../../types/dailyTrack";
@@ -18,9 +19,12 @@ export default function SectionPage() {
   const [sectionItems, setSectionItems] = useState<SectionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const section = sections.at(sectionId);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const section = (isAuthenticated ? sections : guestSections)[sectionId];
 
   const handlePlaylist = (playlistId: number) => {
+    // 오늘의 한 곡 기록은 플레이리스트가 아니라서 상세 페이지가 없다.
+    if (section?.kind === "daily-track") return;
     navigate(`/detail/playlist/${playlistId}`);
   };
 
