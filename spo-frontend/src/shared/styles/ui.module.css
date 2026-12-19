@@ -225,7 +225,7 @@
   margin-top: 24px;
 }
 
-@media (max-width: 900px) {
+@container main (max-width: 639.98px) {
   .page {
     padding-top: 24px;
   }

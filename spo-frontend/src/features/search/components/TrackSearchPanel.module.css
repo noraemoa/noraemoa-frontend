@@ -29,7 +29,7 @@
   text-align: center;
 }
 
-@media (max-width: 640px) {
+@container main (max-width: 639.98px) {
   .panel {
     padding: 16px;
   }

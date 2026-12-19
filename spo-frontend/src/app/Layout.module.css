@@ -11,6 +11,12 @@
   min-width: 0;
 }
 
+/* 화면 안쪽 배치는 창 폭이 아니라 이 영역의 폭(main)을 기준으로 바뀐다. */
+.content {
+  width: 100%;
+  container: main / inline-size;
+}
+
 .footer {
   display: flex;
   align-items: center;

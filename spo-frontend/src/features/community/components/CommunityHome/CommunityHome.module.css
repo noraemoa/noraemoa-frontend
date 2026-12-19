@@ -1,6 +1,6 @@
 .feed {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 28px 32px;
 }
 
@@ -59,7 +59,7 @@
   overflow: hidden;
 }
 
-@media (max-width: 900px) {
+@container main (max-width: 639.98px) {
   .feed {
     grid-template-columns: 1fr;
     gap: 20px;

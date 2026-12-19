@@ -10,6 +10,7 @@
   flex: 1 0 auto;
   width: 100%;
   min-height: 0;
+  container: main / inline-size;
 }
 
 /* 헤더가 없어 로고가 전구와 겹치지 않도록 덜 끌어올린다. */

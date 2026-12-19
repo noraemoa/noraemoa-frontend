@@ -1,25 +1,16 @@
-/* 안쪽 배치는 사이드바를 뺀 본문 폭(today)을 기준으로 바뀐다. */
 .layout {
   display: flex;
   flex-direction: column;
   gap: 64px;
-  container: today / inline-size;
 }
 
 .records {
   display: flex;
   align-items: stretch;
-  gap: 56px;
+  gap: clamp(32px, 5cqi, 56px);
 }
 
-@container today (max-width: 1060px) {
-  .records {
-    gap: 40px;
-  }
-}
-
-/* 화면 폭 1024px 이하는 모두 여기에 해당한다. */
-@container today (max-width: 860px) {
+@container main (max-width: 959.98px) {
   .records {
     flex-direction: column;
     gap: 48px;

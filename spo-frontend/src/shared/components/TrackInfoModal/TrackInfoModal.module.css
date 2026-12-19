@@ -11,8 +11,8 @@
 .modal {
   position: relative;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 36px;
+  grid-template-columns: clamp(220px, 37.5vw, 300px) minmax(0, 1fr);
+  gap: clamp(24px, 4.5vw, 36px);
   width: min(800px, 100vw - 32px);
   max-height: calc(100dvh - 32px);
   padding: 32px;
@@ -83,8 +83,9 @@
 
 .record {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   min-height: 30px;
   padding-right: 40px;
 }
@@ -124,14 +125,34 @@
   font-size: 12px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 639.98px) {
+  /* 그리드에서는 닫기 버튼이 첫 줄을 벗어나 따라오지 못해 세로 flex 로 쌓는다. */
   .modal {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 20px;
-    padding: 64px 24px 24px;
+    padding: 12px 24px 24px;
+  }
+
+  .modal > * {
+    flex-shrink: 0;
+  }
+
+  .modal .close {
+    position: sticky;
+    top: 0;
+    right: auto;
+    z-index: 1;
+    align-self: flex-end;
+    margin: 0 -12px -12px 0;
+    background: var(--panel);
   }
 
   .song .cover {
-    width: min(300px, 100%);
+    width: min(100%, 280px);
+  }
+
+  .record {
+    padding-right: 0;
   }
 }

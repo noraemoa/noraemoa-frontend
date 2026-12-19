@@ -88,20 +88,20 @@
   align-items: center;
 }
 
-@media (min-width: 641px) {
+@container main (min-width: 640px) {
   /* 줄 안쪽 여백만큼 내밀어 표지를 화면 왼쪽 선에 맞춘다. */
   .list {
     margin-inline: -12px;
   }
 }
 
-@media (max-width: 1180px) {
+@container main (max-width: 880px) {
   .album {
     display: none;
   }
 }
 
-@media (max-width: 640px) {
+@container main (max-width: 639.98px) {
   .row {
     flex-wrap: wrap;
     gap: 8px;

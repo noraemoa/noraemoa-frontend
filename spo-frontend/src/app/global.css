@@ -98,8 +98,8 @@
   --radius-l: 20px;
   --ease: 0.16s ease;
 
-  --page-max: 1360px;
-  --page-x: 48px;
+  --page-max: 1200px;
+  --page-x: clamp(20px, 4vw, 48px);
   --bottom-nav-h: 60px;
 }
 
@@ -202,12 +202,6 @@ img {
 ::selection {
   background: var(--accent);
   color: var(--on-accent);
-}
-
-@media (max-width: 900px) {
-  :root {
-    --page-x: 20px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

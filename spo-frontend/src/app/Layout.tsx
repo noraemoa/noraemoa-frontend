@@ -37,7 +37,7 @@ export default function Layout() {
       <div className={styles.main}>
         {isChristmas && <BulbString />}
         <Header refreshPlaylists={refreshPlaylists} />
-        <main>
+        <main className={styles.content}>
           <Outlet
             context={
               {

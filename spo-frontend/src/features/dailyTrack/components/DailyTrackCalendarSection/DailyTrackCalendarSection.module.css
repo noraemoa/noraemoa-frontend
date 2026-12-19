@@ -1,6 +1,6 @@
 .calendar {
   display: flex;
-  flex: 0 0 640px;
+  flex: 0 0 58%;
   flex-direction: column;
   gap: 20px;
   min-width: 0;
@@ -131,20 +131,14 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
-@container today (max-width: 1060px) {
-  .calendar {
-    flex-basis: 59%;
-  }
-}
-
-@container today (max-width: 860px) {
+@container main (max-width: 959.98px) {
   .calendar {
     flex-basis: auto;
     width: 100%;
   }
 }
 
-@container today (max-width: 480px) {
+@container main (max-width: 519.98px) {
   .weekdays,
   .grid {
     gap: 4px;

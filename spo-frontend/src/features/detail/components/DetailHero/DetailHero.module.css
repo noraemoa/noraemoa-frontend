@@ -1,14 +1,14 @@
 .hero {
   display: flex;
   align-items: flex-end;
-  gap: 36px;
+  gap: clamp(24px, 3.5cqi, 36px);
   margin-bottom: 36px;
 }
 
 .cover {
   position: relative;
-  flex: 0 0 240px;
-  width: 240px;
+  flex: none;
+  width: clamp(180px, 26cqi, 240px);
   border-radius: var(--radius-m);
   overflow: hidden;
   text-align: left;
@@ -47,7 +47,7 @@
 
 .title {
   margin-top: 4px;
-  font-size: clamp(26px, 3.4vw, 42px);
+  font-size: clamp(26px, 4cqi, 42px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.04em;
@@ -66,7 +66,7 @@
   margin-top: 18px;
 }
 
-@media (max-width: 640px) {
+@container main (max-width: 639.98px) {
   .hero {
     flex-direction: column;
     align-items: flex-start;
@@ -75,7 +75,6 @@
   }
 
   .cover {
-    flex-basis: auto;
     width: 200px;
   }
 

@@ -57,7 +57,7 @@
   color: var(--fg);
 }
 
-@media (max-width: 640px) {
+@container main (max-width: 759.98px) {
   .form {
     padding-left: 18px;
   }

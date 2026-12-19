@@ -1,13 +1,12 @@
 .hero {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 40px;
+  gap: clamp(24px, 3.5cqi, 40px);
   padding: 16px 0 48px;
 }
 
 .text {
-  flex: 1 1 460px;
+  flex: 1;
   min-width: 0;
 }
 
@@ -20,7 +19,7 @@
 
 .title {
   margin-top: 16px;
-  font-size: 56px;
+  font-size: clamp(34px, 6cqi, 56px);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.03em;
@@ -58,30 +57,24 @@
 }
 
 .art {
-  display: flex;
-  flex: 0 1 360px;
-  align-items: center;
-  justify-content: center;
-  height: 360px;
+  flex: none;
+  width: clamp(180px, 28cqi, 300px);
+}
+
+/* 트리는 옆으로 넓은 그림이라 조금 더 크게 둔다. */
+:global([data-theme='christmas']) .art {
+  width: clamp(220px, 31cqi, 370px);
 }
 
 .art svg {
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-@media (max-width: 900px) {
+@container main (max-width: 639.98px) {
   .hero {
-    gap: 24px;
     padding: 8px 0 32px;
-  }
-
-  .text {
-    flex-basis: 100%;
-  }
-
-  .title {
-    font-size: clamp(34px, 9.5vw, 56px);
   }
 
   .description {
@@ -89,8 +82,8 @@
     font-size: 15px;
   }
 
-  .art {
-    flex: 1 1 100%;
-    height: 260px;
+  .art,
+  :global([data-theme='christmas']) .art {
+    display: none;
   }
 }
