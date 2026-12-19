@@ -109,6 +109,14 @@ export function getTodayDate() {
   return `${year}.${month}.${day}`
 }
 
+// "2026.12.19" -> "토요일"
+export function getWeekday(date: string) {
+  const [year, month, day] = date.split('.').map(Number)
+  return new Date(year, month - 1, day).toLocaleDateString('ko-KR', {
+    weekday: 'long',
+  })
+}
+
 export function formatDailyTrackDate(dateString: string) {
   const date = new Date(dateString)
 

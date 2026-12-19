@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import {
-  type DailyTrackEmotionOption,
-  type DailyTrack,
-  type DailyTrackEmotion,
-} from '../types/dailyTrack'
+import type { DailyTrack, DailyTrackEmotion } from '../types/dailyTrack'
 import {
   getCurrentStreak,
   getMonthlyTracks,
@@ -13,10 +9,14 @@ import {
   saveTodayTrack,
 } from '../features/dailyTrack/api/DailyTrackApi'
 import type { TrackCreateRequestDto } from '../types/track'
-import { getTodayDate, getYearMonth } from '../utils/date'
+import {
+  buildCalendarCells,
+  getTodayDate,
+  getYearMonth,
+} from '../utils/date'
 import DailyTrackHero from '../features/dailyTrack/components/DailyTrackHero/DailyTrackHero'
-import DailyTrackHistorySection from '../features/dailyTrack/components/DailyTrackHistorySection/DailyTrackHistorySection'
-import { findEmotion } from '../features/dailyTrack/constants/dailyTrackEmotion'
+import RecentTracks from '../features/dailyTrack/components/RecentTracks/RecentTracks'
+import { findMood, type Mood } from '../shared/components/Mood/moods'
 import DailyTrackCalendarSection from '../features/dailyTrack/components/DailyTrackCalendarSection/DailyTrackCalendarSection'
 import axios from 'axios'
 import { LuPlus } from 'react-icons/lu'
@@ -25,13 +25,13 @@ import { useTrackSearch } from '../features/search/hooks/useTrackSearch'
 import Toast from '../shared/components/Toast/Toast'
 import { useToast } from '../shared/components/Toast/useToast'
 import ui from '../shared/styles/ui.module.css'
+import styles from './DailyTrackPage.module.css'
 
 export default function DailyTrackPage() {
   const [currentDate, setCurrentDate] = useState(getTodayDate())
   const [todayTrack, setTodayTrack] = useState<DailyTrack | null>(null)
   const [myDailyTracks, setMyDailyTracks] = useState<DailyTrack[]>([])
-  const [selectedEmotion, setSelectedEmotion] =
-    useState<DailyTrackEmotionOption | null>(null)
+  const [selectedMood, setSelectedMood] = useState<Mood | null>(null)
   const [yearMonth, setYearMonth] = useState(getYearMonth())
   const [myMonthlyTracks, setMyMonthlyTracks] = useState<DailyTrack[]>([])
   const { toastMessage, showToast } = useToast()
@@ -44,12 +44,12 @@ export default function DailyTrackPage() {
         getMyDailyTracks(),
       ])
       setTodayTrack(todayTrackData ?? null)
-      setSelectedEmotion(findEmotion(todayTrackData?.emotion))
-      setMyDailyTracks(myDailyTracksData.slice(0, 7))
+      setSelectedMood(findMood(todayTrackData?.emotion))
+      setMyDailyTracks(myDailyTracksData.slice(0, 6))
     } catch (e) {
       console.error(e)
       setTodayTrack(null)
-      setSelectedEmotion(null)
+      setSelectedMood(null)
     }
   }, [])
 
@@ -89,7 +89,7 @@ export default function DailyTrackPage() {
   const handlePickEmotion = async (emotionValue: DailyTrackEmotion) => {
     try {
       await saveTodayEmotion(emotionValue)
-      setSelectedEmotion(findEmotion(emotionValue))
+      setSelectedMood(findMood(emotionValue))
       await fetchMonthly()
       await fetchTracks()
     } catch (e) {
@@ -149,38 +149,46 @@ export default function DailyTrackPage() {
     }
   }, [])
 
+  // 4주짜리 달은 달력이 짧아서 6줄이면 목록이 더 길어진다.
+  const weeks = buildCalendarCells(yearMonth.year, yearMonth.month).length / 7
+  const recentTracks = myDailyTracks.slice(0, weeks < 5 ? 5 : 6)
+
   return (
     <div className={ui.page}>
-      <DailyTrackHero
-        today={currentDate}
-        track={todayTrack}
-        emotion={selectedEmotion}
-        onPickEmotion={handlePickEmotion}
-        onFindTrack={searchState.open}
-      />
-      {searchState.isOpen && (
-        <TrackSearchPanel
-          searchState={searchState}
-          title="오늘의 한 곡 고르기"
-          openLabel="오늘의 한 곡 고르기"
-          renderAction={(track) => (
-            <button
-              type="button"
-              className={ui.iconBtn}
-              onClick={() => handleSaveTodayTrack(track)}
-              aria-label={`${track.name} 오늘의 한 곡으로 남기기`}
-            >
-              <LuPlus size={20} />
-            </button>
-          )}
+      <div className={styles.layout}>
+        <DailyTrackHero
+          today={currentDate}
+          track={todayTrack}
+          mood={selectedMood}
+          onPickEmotion={handlePickEmotion}
+          onFindTrack={searchState.open}
         />
-      )}
-      <DailyTrackCalendarSection
-        monthlyTracks={myMonthlyTracks}
-        yearMonth={yearMonth}
-        setYearMonth={setYearMonth}
-      />
-      <DailyTrackHistorySection tracks={myDailyTracks} />
+        {searchState.isOpen && (
+          <TrackSearchPanel
+            searchState={searchState}
+            title="오늘의 한 곡 고르기"
+            openLabel="오늘의 한 곡 고르기"
+            renderAction={(track) => (
+              <button
+                type="button"
+                className={ui.iconBtn}
+                onClick={() => handleSaveTodayTrack(track)}
+                aria-label={`${track.name} 오늘의 한 곡으로 남기기`}
+              >
+                <LuPlus size={20} />
+              </button>
+            )}
+          />
+        )}
+        <div className={styles.records}>
+          <DailyTrackCalendarSection
+            monthlyTracks={myMonthlyTracks}
+            yearMonth={yearMonth}
+            setYearMonth={setYearMonth}
+          />
+          <RecentTracks tracks={recentTracks} />
+        </div>
+      </div>
       <Toast message={toastMessage} />
     </div>
   )

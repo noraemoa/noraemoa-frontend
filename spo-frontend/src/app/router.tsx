@@ -12,6 +12,7 @@ import ProfilePage from "../page/ProfilePage.tsx";
 import SignupPage from "../features/auth/pages/SignupPage.tsx";
 import SearchPage from "../page/SearchPage.tsx";
 import DailyTrackPage from "../page/DailyTrackPage.tsx";
+import DailyTrackHistoryPage from "../page/DailyTrackHistoryPage.tsx";
 import ProfileSectionPage from "../features/profile/pages/ProfileSectionPage.tsx";
 import BalanceGamePage from "../page/BalanceGamePage.tsx";
 import BalanceGameResultPage from "../features/profile/pages/BalanceGameResultPage.tsx";
@@ -86,6 +87,10 @@ export const router = createBrowserRouter([
           {
             path: "today",
             element: <DailyTrackPage />,
+          },
+          {
+            path: "today/history",
+            element: <DailyTrackHistoryPage />,
           },
         ],
       },

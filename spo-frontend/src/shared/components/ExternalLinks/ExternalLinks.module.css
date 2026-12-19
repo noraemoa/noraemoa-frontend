@@ -17,6 +17,13 @@
   gap: 8px;
 }
 
+.buttons .button {
+  min-height: 46px;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .button svg {
   width: 18px;
   height: 18px;

@@ -26,6 +26,9 @@
   --danger: #c9281c;
   --overlay: rgba(20, 20, 20, 0.45);
   --shadow-pop: 0 12px 32px rgba(20, 20, 20, 0.14);
+  --panel: #ffffff;
+  --panel-shadow: 0 24px 64px rgba(20, 20, 20, 0.18);
+  --backdrop: rgba(20, 20, 20, 0.35);
   --cover-1: #f4f2ec;
   --cover-1-ink: #141414;
   --cover-2: #141414;
@@ -68,6 +71,10 @@
   --danger: #ff8a80;
   --overlay: rgba(4, 8, 16, 0.65);
   --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --panel: #111d33;
+  --panel-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --backdrop: rgba(3, 8, 18, 0.6);
   --cover-1: #1b2b45;
   --cover-1-ink: #f4f7fb;
   --cover-2: #add8e6;

@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { LuChevronLeft, LuChevronRight } from 'react-icons/lu'
 import CoverArt from '../../../../shared/components/CoverArt/CoverArt'
 import { useTrackInfoStore } from '../../../../shared/components/TrackInfoModal/trackInfoStore'
-import ui from '../../../../shared/styles/ui.module.css'
 import type { Month } from '../../../../types/calendar'
 import type { DailyTrack } from '../../../../types/dailyTrack'
 import {
@@ -12,7 +11,6 @@ import {
   getNextYearMonth,
   getPrevYearMonth,
 } from '../../../../utils/date'
-import { findEmotion } from '../../constants/dailyTrackEmotion'
 import styles from './DailyTrackCalendarSection.module.css'
 
 interface YearMonth {
@@ -46,48 +44,46 @@ export default function DailyTrackCalendarSection({
   )
 
   return (
-    <section className={`${ui.section} ${styles.calendar}`}>
-      <div className={ui.sectionHeader}>
-        <h2 className={ui.sectionTitle}>
+    <section className={styles.calendar}>
+      <div className={styles.header}>
+        <h2 className={styles.heading}>
           {yearMonth.year}년 {getMonthLabel(yearMonth.month)}
         </h2>
-        <div>
+        <div className={styles.arrows}>
           <button
             type="button"
-            className={ui.iconBtn}
             onClick={() =>
               setYearMonth(getPrevYearMonth(yearMonth.year, yearMonth.month))
             }
             aria-label="이전 달"
           >
-            <LuChevronLeft size={22} />
+            <LuChevronLeft size={18} aria-hidden="true" />
           </button>
           <button
             type="button"
-            className={ui.iconBtn}
             onClick={() =>
               setYearMonth(getNextYearMonth(yearMonth.year, yearMonth.month))
             }
             aria-label="다음 달"
           >
-            <LuChevronRight size={22} />
+            <LuChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div className={styles.grid}>
+      <div className={styles.weekdays}>
         {WEEKDAYS.map((day) => (
-          <div key={day} className={styles.weekday}>
-            {day}
-          </div>
+          <span key={day}>{day}</span>
         ))}
+      </div>
 
+      <div className={styles.grid}>
         {cells.map((cell, index) => {
           if (!cell.dateKey) return <div key={`empty-${index}`} />
 
+          const isToday = cell.dateKey === today
           const track = trackMap.get(cell.dateKey)
           if (!track) {
-            const isToday = cell.dateKey === today
             return (
               <div
                 key={cell.dateKey}
@@ -95,7 +91,10 @@ export default function DailyTrackCalendarSection({
                 aria-current={isToday ? 'date' : undefined}
               >
                 {isToday ? (
-                  <span className={styles.todayNumber}>{cell.dayNumber}</span>
+                  <>
+                    <span className={styles.todayNumber}>{cell.dayNumber}</span>
+                    <span className={styles.todayLabel}>오늘</span>
+                  </>
                 ) : (
                   cell.dayNumber
                 )}
@@ -103,13 +102,13 @@ export default function DailyTrackCalendarSection({
             )
           }
 
-          const emotion = findEmotion(track.emotion)
           return (
             <button
               key={cell.dateKey}
               type="button"
               className={`${styles.cell} ${styles.recorded}`}
               onClick={() => openInfo(track)}
+              aria-current={isToday ? 'date' : undefined}
               aria-label={`${cell.dateKey} ${track.name}`}
               title={`${track.name} · ${track.artist}`}
             >
@@ -120,9 +119,6 @@ export default function DailyTrackCalendarSection({
                 className={styles.cover}
               />
               <span className={styles.day}>{cell.dayNumber}</span>
-              {emotion && (
-                <span className={styles.emotion}>{emotion.emoji}</span>
-              )}
             </button>
           )
         })}

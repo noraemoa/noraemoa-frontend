@@ -2,26 +2,30 @@ import { useEffect, useState } from 'react'
 import ReactModal from 'react-modal'
 import { LuX } from 'react-icons/lu'
 import { findTrackMetadata, type TrackMetadata } from '../../api/itunes'
-import { albumName, type TrackSummary } from '../../../types/track'
+import { albumName } from '../../../types/track'
+import { formatDailyTrackDate } from '../../../utils/date'
 import { formatDuration } from '../../../utils/time'
 import CoverArt from '../CoverArt/CoverArt'
 import ExternalLinks from '../ExternalLinks/ExternalLinks'
-import ui from '../../styles/ui.module.css'
+import MoodTag from '../Mood/MoodTag'
+import { findMood } from '../Mood/moods'
 import styles from './TrackInfoModal.module.css'
-import { useTrackInfoStore } from './trackInfoStore'
+import { useTrackInfoStore, type TrackInfoItem } from './trackInfoStore'
+import { useScrollLock } from './useScrollLock'
 
 export default function TrackInfoModal() {
   const track = useTrackInfoStore((s) => s.track)
   const close = useTrackInfoStore((s) => s.close)
+  useScrollLock(track !== null)
 
   return (
     <ReactModal
       isOpen={track !== null}
       onRequestClose={close}
-      className={`${ui.modal} ${styles.modal}`}
-      overlayClassName={ui.overlay}
+      className={styles.modal}
+      overlayClassName={styles.overlay}
       ariaHideApp={false}
-      contentLabel="곡 정보"
+      contentLabel={track ? `${track.name} 상세` : '곡 상세'}
     >
       {track && (
         <TrackInfo key={track.spotifyId} track={track} onClose={close} />
@@ -34,7 +38,7 @@ function TrackInfo({
   track,
   onClose,
 }: {
-  track: TrackSummary
+  track: TrackInfoItem
   onClose: () => void
 }) {
   const [metadata, setMetadata] = useState<TrackMetadata | null>(null)
@@ -56,6 +60,7 @@ function TrackInfo({
     return () => controller.abort()
   }, [track])
 
+  const mood = findMood(track.emotion)
   const pending = status === 'loading' ? '불러오는 중' : null
   const durationMs = track.durationMs ?? metadata?.durationMs
   const rows = [
@@ -73,46 +78,60 @@ function TrackInfo({
   ].filter((row) => row.value)
 
   return (
-    <div className={styles.layout}>
+    <>
       <button
         type="button"
-        className={`${ui.iconBtn} ${styles.close}`}
+        className={styles.close}
         onClick={onClose}
         aria-label="닫기"
       >
-        <LuX size={20} />
+        <LuX size={20} aria-hidden="true" />
       </button>
 
-      <CoverArt
-        src={track.imageUrl || metadata?.artworkUrl}
-        title={track.name}
-        className={styles.cover}
-      />
+      <div className={styles.song}>
+        <CoverArt
+          src={track.imageUrl || metadata?.artworkUrl}
+          title={track.name}
+          className={styles.cover}
+        />
+        <div>
+          <h2 className={styles.name}>{track.name}</h2>
+          {metadata?.artistUrl ? (
+            <a
+              href={metadata.artistUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`${styles.artist} ${styles.artistLink}`}
+              title="Apple Music에서 아티스트 보기"
+            >
+              {track.artist}
+            </a>
+          ) : (
+            <p className={styles.artist}>{track.artist}</p>
+          )}
+        </div>
+      </div>
 
       <div className={styles.info}>
-        <h2 className={styles.name}>{track.name}</h2>
-        {metadata?.artistUrl ? (
-          <a
-            href={metadata.artistUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={`${styles.artist} ${styles.artistLink}`}
-            title="Apple Music에서 아티스트 보기"
-          >
-            {track.artist}
-          </a>
-        ) : (
-          <p className={styles.artist}>{track.artist}</p>
+        {track.selectedDate && (
+          <div className={styles.record}>
+            <span className={styles.date}>
+              {formatDailyTrackDate(track.selectedDate)}
+            </span>
+            {mood && <MoodTag mood={mood} large />}
+          </div>
         )}
 
-        <dl className={styles.details}>
-          {rows.map((row) => (
-            <div key={row.label}>
-              <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {rows.length > 0 && (
+          <dl className={styles.details}>
+            {rows.map((row) => (
+              <div key={row.label}>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         <ExternalLinks
           name={track.name}
@@ -131,6 +150,6 @@ function TrackInfo({
                 : ''}
         </p>
       </div>
-    </div>
+    </>
   )
 }

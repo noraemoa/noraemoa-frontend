@@ -1,9 +1,10 @@
 import CoverCard from '../../../../shared/components/CoverCard/CoverCard'
+import MoodIcon from '../../../../shared/components/Mood/MoodIcon'
+import { findMood } from '../../../../shared/components/Mood/moods'
 import { useTrackInfoStore } from '../../../../shared/components/TrackInfoModal/trackInfoStore'
 import ui from '../../../../shared/styles/ui.module.css'
 import type { SectionData } from '../../../../types/section'
 import { thumbnailSrc } from '../../../../utils/image'
-import { findEmotion } from '../../../dailyTrack/constants/dailyTrackEmotion'
 
 interface SectionItemsProps {
   data: SectionData
@@ -22,7 +23,7 @@ export default function SectionItems({
     <div className={ui.grid}>
       {data.kind === 'daily-track'
         ? data.items.slice(0, limit).map((item, index) => {
-            const emotion = findEmotion(item.emotion)
+            const mood = findMood(item.emotion)
             return (
               <CoverCard
                 key={item.id}
@@ -30,7 +31,14 @@ export default function SectionItems({
                 imageUrl={item.imageUrl}
                 title={item.name}
                 subtitle={`${item.artist} · ${item.username}`}
-                badge={emotion && `${emotion.emoji} ${emotion.label}`}
+                badge={
+                  mood && (
+                    <>
+                      <MoodIcon mood={mood} size={13} />
+                      {mood.label}
+                    </>
+                  )
+                }
                 onClick={() => openInfo(item)}
               />
             )

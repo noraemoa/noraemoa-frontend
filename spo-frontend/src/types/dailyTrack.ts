@@ -38,9 +38,3 @@ export type DailyTrackEmotion =
   | 'LATE_NIGHT'
   | 'FOCUSED'
   | 'ROMANTIC'
-
-export type DailyTrackEmotionOption = {
-  value: Exclude<DailyTrackEmotion, 'NONE'>
-  label: string
-  emoji: string
-}
