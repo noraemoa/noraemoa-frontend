@@ -6,6 +6,8 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
 import styles from "../features/profile/components/BalanceGamePage.module.css";
+import ui from '../shared/styles/ui.module.css'
+import Logo from '../widgets/Logo/Logo'
 
 export default function BalanceGamePage() {
   const { id } = useParams();
@@ -59,114 +61,70 @@ export default function BalanceGamePage() {
       choiceKey,
     });
     if (!isLastPage) {
-      navigate(`/me/taste-profile/${pageId == 8 ? pageId : pageId + 1}`);
+      navigate(`/me/taste-profile/${pageId + 1}`);
     }
-    console.log("답변 저장:", isCurrentAnswered, answers);
     if (isLastPage && isCurrentAnswered) {
-      console.log("마지막 페이지 답변 완료, 결과 페이지로 이동");
       navigate(`/me/taste-profile/result`);
     }
   };
 
   return (
-    <div className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div className={styles.heroCopy}>
-            <span className={styles.label}>Taste Profile</span>
-            <h1 className={styles.title}>
-              몇 가지 선택으로 음악 취향의 결을 정리해볼게요
-            </h1>
-            <p className={styles.description}>
-              정답은 없어요. 더 끌리는 쪽을 고르면 됩니다.
-            </p>
-          </div>
+    <main className={styles.page}>
+      <div className={styles.top}>
+        <Logo />
+        <span className={styles.count}>
+          {pageId} / {QnA.length}
+        </span>
+      </div>
+      <div
+        className={styles.progress}
+        role="progressbar"
+        aria-label="진행도"
+        aria-valuenow={pageId}
+        aria-valuemin={1}
+        aria-valuemax={QnA.length}
+      >
+        <div style={{ width: `${progressPercent}%` }} />
+      </div>
 
-          <div className={styles.progressCard}>
-            <div className={styles.progressTop}>
-              <span className={styles.progressLabel}>진행도</span>
-              <span className={styles.progressValue}>
-                {pageId} / {QnA.length}
-              </span>
-            </div>
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <h1 className={styles.question}>{balanceQuestion.question}</h1>
+      <p className={styles.hint}>정답은 없어요. 더 끌리는 쪽을 골라보세요.</p>
 
-      <section className={styles.content}>
-        <div className={styles.panel}>
-          <div className={styles.questionMetaRow}>
-            <span className={styles.questionBadge}>Question {pageId}</span>
-          </div>
-
-          <h2 className={styles.questionTitle}>{balanceQuestion.question}</h2>
-
-          <div className={styles.choiceGrid}>
+      <div className={styles.choices}>
+        {[balanceQuestion.choice_1, balanceQuestion.choice_2].map((choice) => {
+          const isActive = currentAnswer?.choiceKey === choice.choiceKey
+          return (
             <button
+              key={choice.choiceKey}
               type="button"
-              className={`${styles.choiceCard} ${
-                currentAnswer?.choiceKey === balanceQuestion.choice_1.choiceKey
-                  ? styles.choiceCardActive
-                  : ""
-              }`}
-              onClick={() =>
-                handleSelect(
-                  balanceQuestion.choice_1.choiceText,
-                  balanceQuestion.choice_1.choiceKey,
-                )
-              }
+              aria-pressed={isActive}
+              className={`${styles.choice} ${isActive ? styles.choiceActive : ''}`}
+              onClick={() => handleSelect(choice.choiceText, choice.choiceKey)}
             >
-              <span className={styles.choiceText}>
-                {balanceQuestion.choice_1.choiceText}
-              </span>
+              {choice.choiceText}
             </button>
+          )
+        })}
+      </div>
 
-            <button
-              type="button"
-              className={`${styles.choiceCard} ${
-                currentAnswer?.choiceKey === balanceQuestion.choice_2.choiceKey
-                  ? styles.choiceCardActive
-                  : ""
-              }`}
-              onClick={() =>
-                handleSelect(
-                  balanceQuestion.choice_2.choiceText,
-                  balanceQuestion.choice_2.choiceKey,
-                )
-              }
-            >
-              <span className={styles.choiceText}>
-                {balanceQuestion.choice_2.choiceText}
-              </span>
-            </button>
-          </div>
-
-          <div className={styles.actionRow}>
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={handleBack}
-            >
-              이전
-            </button>
-
-            <button
-              type="button"
-              className={styles.primaryBtn}
-              onClick={handleNext}
-              disabled={!currentAnswer}
-            >
-              {isLastPage ? "결과 보러 가기" : "다음"}
-            </button>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={ui.btnGhost}
+          onClick={handleBack}
+          disabled={pageId === 1}
+        >
+          이전
+        </button>
+        <button
+          type="button"
+          className={ui.btnPrimary}
+          onClick={handleNext}
+          disabled={!currentAnswer}
+        >
+          {isLastPage ? '결과 보러 가기' : '다음'}
+        </button>
+      </div>
+    </main>
+  )
 }

@@ -1,46 +1,49 @@
 import { useState } from 'react'
-import MenuModal from '../../../../shared/modals/MenuModal'
-import styles from './PlaylistMoreBtn.module.css'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { useNavigate } from 'react-router-dom'
+import { LuEllipsis } from 'react-icons/lu'
 import type { Detail, Source } from '../../../../page/PlaylistDetailPage'
+import ActionMenu, {
+  type ActionMenuItem,
+} from '../../../../shared/components/ActionMenu/ActionMenu'
+import ui from '../../../../shared/styles/ui.module.css'
 import {
   deletePlaylist,
   updatePlaylistVisibility,
 } from '../../../playlists/api/PlaylistApi'
 import { deleteRequest } from '../../../request/api/RequestApi'
-import { useNavigate } from 'react-router-dom'
+
+interface PlaylistMoreBtnProps {
+  source: Source
+  id: number
+  detail: Detail
+  refreshPlaylists: () => void
+  reload: () => Promise<void>
+  onEditClick: () => void
+}
 
 export default function PlaylistMoreBtn({
-  isSource,
   source,
-  numericId,
-  refreshPlaylists,
+  id,
   detail,
+  refreshPlaylists,
   reload,
-}: {
-  isSource: (s: string | undefined) => s is Source
-  source: string | null
-  numericId: number | null
-  refreshPlaylists: () => void
-  detail: Detail | null
-  reload: () => Promise<void>
-}) {
+  onEditClick,
+}: PlaylistMoreBtnProps) {
   const [isDeleting, setIsDeleting] = useState(false)
   const navigate = useNavigate()
+  const isPrivate = detail.visibility === 'PRIVATE'
 
-  const handleDeletePlaylist = async () => {
-    if (isDeleting || !source || !numericId) return
-    if (!isSource(source) || !Number.isInteger(numericId) || numericId <= 0)
-      return
-    if (!window.confirm('삭제하시겠습니까?')) return
+  const handleDelete = async () => {
+    if (isDeleting) return
+    if (!window.confirm('이 플레이리스트를 삭제할까요?')) return
 
     setIsDeleting(true)
     try {
       if (source === 'playlist') {
-        await deletePlaylist(numericId)
+        await deletePlaylist(id)
         navigate('/')
-      } else if (source === 'request') {
-        await deleteRequest(numericId)
+      } else {
+        await deleteRequest(id)
         navigate('/community')
       }
       refreshPlaylists()
@@ -52,54 +55,40 @@ export default function PlaylistMoreBtn({
   }
 
   const handleVisibility = async () => {
-    if (!detail || source !== 'playlist' || !numericId) return
-    const newVisibility = detail.visibility === 'PRIVATE' ? 'PUBLIC' : 'PRIVATE'
     try {
-      await updatePlaylistVisibility(numericId, newVisibility)
+      await updatePlaylistVisibility(id, isPrivate ? 'PUBLIC' : 'PRIVATE')
       await reload()
     } catch (e) {
       console.error(e)
     }
   }
+
+  const items: ActionMenuItem[] = [
+    { key: 'edit', label: '표지와 제목 수정', onSelect: onEditClick },
+  ]
+  if (source === 'playlist') {
+    items.push({
+      key: 'visibility',
+      label: isPrivate ? '공개로 바꾸기' : '비공개로 바꾸기',
+      onSelect: handleVisibility,
+    })
+  }
+  items.push({
+    key: 'delete',
+    label: '삭제',
+    onSelect: handleDelete,
+    disabled: isDeleting,
+    danger: true,
+  })
+
   return (
-    <div className={styles.actions}>
-      <MenuModal triggerName={'...'}>
-        <DropdownMenu.Content
-          className={styles.dropdownContent}
-          side="bottom"
-          align="end"
-          sideOffset={19}
-          collisionPadding={3}
-          sticky="always"
-        >
-          <DropdownMenu.Item asChild>
-            <button
-              type="button"
-              className={styles.menuItem}
-              onClick={handleDeletePlaylist}
-              disabled={isDeleting}
-            >
-              삭제하기
-            </button>
-          </DropdownMenu.Item>
-
-          <DropdownMenu.Separator className={styles.dropdownSeparator} />
-
-          {source === 'playlist' ? (
-            <DropdownMenu.Item asChild>
-              <button
-                type="button"
-                className={styles.menuItem}
-                onClick={handleVisibility}
-              >
-                {detail?.visibility === 'PRIVATE'
-                  ? '공개로 설정'
-                  : '비공개로 설정'}
-              </button>
-            </DropdownMenu.Item>
-          ) : null}
-        </DropdownMenu.Content>
-      </MenuModal>
-    </div>
+    <ActionMenu
+      trigger={
+        <button type="button" className={ui.iconBtn} aria-label="더보기">
+          <LuEllipsis size={22} />
+        </button>
+      }
+      items={items}
+    />
   )
 }

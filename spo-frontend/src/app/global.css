@@ -1,0 +1,218 @@
+/* 색은 여기 토큰으로만 쓴다. 테마는 <html data-theme="lemon|christmas"> 로 바꾼다. */
+:root,
+[data-theme='lemon'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #141414;
+  --sub: #66665f;
+  --line: #eceae4;
+  --line-strong: #c9c7bf;
+  --surface: #f7f6f2;
+  --surface-2: #eceae4;
+  --accent: #ffe566;
+  --accent-soft: #fff8d6;
+  --on-accent: #141414;
+  --dot: #e0bc00;
+  --field: #ffffff;
+  --field-line: #141414;
+  --btn: #141414;
+  --btn-ink: #ffffff;
+  --track: #dddad2;
+  --knob: #ffffff;
+  --badge: rgba(255, 255, 255, 0.94);
+  --star: #f5b800;
+  --star-off: #d9d9d4;
+  --like: #f0445a;
+  --danger: #c9281c;
+  --overlay: rgba(20, 20, 20, 0.45);
+  --shadow-pop: 0 12px 32px rgba(20, 20, 20, 0.14);
+  --panel: #ffffff;
+  --panel-shadow: 0 24px 64px rgba(20, 20, 20, 0.18);
+  --backdrop: rgba(20, 20, 20, 0.35);
+  --cover-1: #f4f2ec;
+  --cover-1-ink: #141414;
+  --cover-2: #141414;
+  --cover-2-ink: #ffe566;
+  --cover-3: #ffe566;
+  --cover-3-ink: #141414;
+  --cover-4: #e7e5de;
+  --cover-4-ink: #141414;
+  --cover-5: #2a2a27;
+  --cover-5-ink: #f4f2ec;
+  --cover-5-small: var(--cover-5);
+  --cover-5-small-ink: var(--cover-5-ink);
+  --cover-6: #f4f2ec;
+  --cover-6-ink: #141414;
+}
+
+[data-theme='christmas'] {
+  color-scheme: dark;
+  --bg: #0d1626;
+  --fg: #f4f7fb;
+  --sub: #9aa8be;
+  --line: #23324d;
+  --line-strong: #3b4c68;
+  --surface: #15223a;
+  --surface-2: #1f2f4c;
+  --accent: #add8e6;
+  --accent-soft: #1b2b45;
+  --on-accent: #0d1626;
+  --dot: #add8e6;
+  --field: #15223a;
+  --field-line: #3b4c68;
+  --btn: #add8e6;
+  --btn-ink: #0d1626;
+  --track: #add8e6;
+  --knob: #0d1626;
+  --badge: rgba(13, 22, 38, 0.88);
+  --star: #ffc94d;
+  --star-off: #3b4c68;
+  --like: #ff7a8a;
+  --danger: #ff8a80;
+  --overlay: rgba(4, 8, 16, 0.65);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --panel: #111d33;
+  --panel-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --backdrop: rgba(3, 8, 18, 0.6);
+  --cover-1: #1b2b45;
+  --cover-1-ink: #f4f7fb;
+  --cover-2: #add8e6;
+  --cover-2-ink: #0d1626;
+  --cover-3: #8e0a1e;
+  --cover-3-ink: #f4f7fb;
+  --cover-4: #24365a;
+  --cover-4-ink: #add8e6;
+  --cover-5: #f4f7fb;
+  --cover-5-ink: #0d1626;
+  /* 작은 썸네일에서는 흰 표지가 튀어 보여 초록으로 바꾼다. */
+  --cover-5-small: #2e6f40;
+  --cover-5-small-ink: #f4f7fb;
+  --cover-6: #2e6f40;
+  --cover-6-ink: #f4f7fb;
+}
+
+:root {
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --ease: 0.16s ease;
+
+  --page-max: 1200px;
+  --page-x: clamp(20px, 4vw, 48px);
+  --bottom-nav-h: 60px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  transition:
+    background 0.4s,
+    color 0.4s;
+  font-family:
+    'Pretendard Variable',
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+img {
+  display: block;
+}
+
+[data-theme='christmas'] input::placeholder {
+  color: #8fa0b8;
+}
+
+/* 크리스마스 전구와 별 */
+.twinkle {
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

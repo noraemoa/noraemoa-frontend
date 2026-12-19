@@ -1,22 +1,12 @@
-import { api } from '../../../shared/api/client'
+import { api } from "../../../shared/api/client";
+import type { UserResponse } from "../../../types/user";
 
 export async function getMyInfo() {
-  try {
-    const res = await api.get(`/users/me`)
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<UserResponse>(`/users/me`);
+  return res.data;
 }
 
 export async function updateUsername(username: string) {
-  try {
-    const data = { username }
-    const res = await api.patch(`/users/me/username`, data)
-    return res.data
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.patch<UserResponse>(`/users/me/username`, { username });
+  return res.data;
 }

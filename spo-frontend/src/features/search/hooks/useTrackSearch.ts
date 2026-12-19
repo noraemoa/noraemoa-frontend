@@ -1,44 +1,49 @@
-import { useState } from "react";
-import { searchTrack } from "../../track/api/TrackApi";
-import type { Track } from "../../../types/track";
+import { useCallback, useState } from 'react'
+import { searchTrack } from '../../track/api/TrackApi'
+import type { TrackDetails } from '../../../types/track'
 
 export function useTrackSearch() {
-  const [searchTracks, setSearchTracks] = useState<Track | null>(null);
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [isSubmitted, setSubmit] = useState(false);
+  const [results, setResults] = useState<TrackDetails[] | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [isSearching, setIsSearching] = useState(false)
+  const [error, setError] = useState('')
 
-  const fetchTracks = async (keyword: string) => {
-    const tracksRes = await searchTrack(keyword);
-    setSearchTracks(tracksRes.data);
-  };
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (isSubmitted) return;
+    e.preventDefault()
+    const keyword = search.trim()
+    if (isSearching || !keyword) return
 
     try {
-      setSubmit(true);
-      await fetchTracks(search);
-      setSearch("");
+      setIsSearching(true)
+      setError('')
+      setResults((await searchTrack(keyword)).tracks)
     } catch (err) {
-      console.error(err);
+      console.error(err)
+      setResults(null)
+      setError('검색하지 못했어요. 잠시 후 다시 시도해주세요.')
     } finally {
-      setSubmit(false);
+      setIsSearching(false)
     }
-  };
-  const handleCloseSearch = () => {
-    setSearchModalOpen(false);
-    setSearchTracks(null);
-  };
+  }
+
+  const open = useCallback(() => setIsOpen(true), [])
+  const close = useCallback(() => {
+    setIsOpen(false)
+    setResults(null)
+    setSearch('')
+    setError('')
+  }, [])
 
   return {
-    searchTracks,
-    searchModalOpen,
+    results,
+    isOpen,
     search,
-    isSubmitted,
+    isSearching,
+    error,
     setSearch,
     handleSubmit,
-    handleCloseSearch,
-    setSearchModalOpen,
-  };
+    open,
+    close,
+  }
 }

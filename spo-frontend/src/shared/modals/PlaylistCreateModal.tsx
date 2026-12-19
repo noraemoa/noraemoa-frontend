@@ -1,40 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ReactModal from 'react-modal'
-// import { addPlaylist } from '../../features/playlists/api/PlaylistApi'
-import type { AxiosResponse } from 'axios'
-import type { Playlist } from '../../types/playlist'
-
-const customModalStyles: ReactModal.Styles = {
-  overlay: {
-    backgroundColor: ' rgba(0, 0, 0, 0.4)',
-    width: '100%',
-    height: '100vh',
-    zIndex: '10',
-    position: 'fixed',
-    top: '0',
-    left: '0',
-  },
-  content: {
-    width: '360px',
-    height: '180px',
-    zIndex: '150',
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    borderRadius: '10px',
-    boxShadow: '2px 2px 2px rgba(0, 0, 0, 0.25)',
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    overflow: 'auto',
-  },
-}
+import { getErrorMessage } from '../api/errorMessage'
+import ui from '../styles/ui.module.css'
 
 interface Props {
   isOpen: boolean
   onClose: () => void
-  onCreated: (newId: number) => Promise<void> | void
-  addApi: (title: string) => Promise<AxiosResponse<Playlist>>
+  onCreated: (newId: number) => void
+  addApi: (title: string) => Promise<{ id: number }>
+  title: string
+  placeholder: string
+  submitLabel: string
 }
 
 export default function PlaylistCreateModal({
@@ -42,21 +18,35 @@ export default function PlaylistCreateModal({
   onClose,
   onCreated,
   addApi,
+  title,
+  placeholder,
+  submitLabel,
 }: Props) {
   const [isSubmitting, setSubmitting] = useState(false)
-  const [title, setTitle] = useState('')
+  const [value, setValue] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (isOpen) return
+    setValue('')
+    setError('')
+  }, [isOpen])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (isSubmitting) return
+    const text = value.trim()
+    if (isSubmitting || !text) return
 
     try {
       setSubmitting(true)
-      const res = await addApi(title)
-      setTitle('')
-      await onCreated(res.data.id)
+      setError('')
+      const res = await addApi(text)
+      onCreated(res.id)
     } catch (err) {
-      console.log('Err: ', err)
+      console.error(err)
+      setError(
+        getErrorMessage(err, '만들지 못했어요. 잠시 후 다시 시도해주세요.')
+      )
     } finally {
       setSubmitting(false)
     }
@@ -65,23 +55,45 @@ export default function PlaylistCreateModal({
   return (
     <ReactModal
       isOpen={isOpen}
-      onRequestClose={onClose}
-      style={customModalStyles}
+      onRequestClose={isSubmitting ? undefined : onClose}
+      className={ui.modal}
+      overlayClassName={ui.overlay}
       ariaHideApp={false}
-      contentLabel="Create Playlist"
-      shouldCloseOnOverlayClick={true}
+      contentLabel={title}
     >
       <form onSubmit={handleSubmit}>
-        <label>title</label>
+        <div className={ui.modalHeader}>
+          <h2 className={ui.modalTitle}>{title}</h2>
+        </div>
         <input
+          className={ui.input}
           type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={placeholder}
+          aria-label={title}
+          maxLength={500}
+          autoFocus
           required
         />
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'saving...' : 'submit'}
-        </button>
+        {error && <p className={ui.errorText}>{error}</p>}
+        <div className={ui.modalActions}>
+          <button
+            type="button"
+            className={ui.btnGhost}
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            className={ui.btnPrimary}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? '만드는 중' : submitLabel}
+          </button>
+        </div>
       </form>
     </ReactModal>
   )

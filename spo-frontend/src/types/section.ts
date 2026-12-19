@@ -1,3 +1,5 @@
+import type { YesterdayDailyTrack } from './dailyTrack'
+
 export interface SectionItem {
   id: number
   creator: string
@@ -5,10 +7,6 @@ export interface SectionItem {
   title: string
 }
 
-export interface ProfileSectionItem {
-  id: number
-  name: string
-  artist?: string
-  creator?: string
-  imageUrl?: string | null
-}
+export type SectionData =
+  | { kind: 'daily-track'; items: YesterdayDailyTrack[] }
+  | { kind: 'playlist'; items: SectionItem[] }

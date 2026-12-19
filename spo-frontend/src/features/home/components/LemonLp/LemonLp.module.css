@@ -1,0 +1,16 @@
+.spin {
+  transform-origin: 160px 160px;
+  animation: lp-spin 24s linear infinite;
+}
+
+@keyframes lp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

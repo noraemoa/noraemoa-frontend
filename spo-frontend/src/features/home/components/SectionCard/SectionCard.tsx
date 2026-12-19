@@ -1,92 +1,53 @@
-import { useNavigate } from 'react-router-dom'
-import styles from './SectionCard.module.css'
-import type { SectionItem } from '../../../../types/section'
 import { useEffect, useState } from 'react'
-import { guestSections, sections } from '../../config/section.config'
-import type { YesterdayDailyTrack } from '../../../../types/dailyTrack'
-import PlaylistResSectionCard from '../PlaylistResSectionCard/PlaylistResSectionCard'
-import DailyTrackResSectionCard from '../DailyTrackResSectionCard/DailyTrackResSectionCard'
-import type {
-  PlaylistDetails,
-  PopularPlaylist,
-} from '../../../../types/playlist'
+import { Link } from 'react-router-dom'
+import type { SectionData } from '../../../../types/section'
+import ui from '../../../../shared/styles/ui.module.css'
+import type { SectionConfig } from '../../config/section.config'
+import SectionItems from '../SectionItems/SectionItems'
 
 interface SectionCardProps {
-  sectionId: number
+  section: SectionConfig
   playlistVersion: number
-  featured?: boolean
-  auth: boolean
 }
 
-type responseType =
-  | SectionItem
-  | YesterdayDailyTrack
-  | PlaylistDetails
-  | PopularPlaylist
+const HOME_ITEM_COUNT = 10
 
 export default function SectionCard({
-  sectionId,
+  section,
   playlistVersion,
-  featured = false,
-  auth,
 }: SectionCardProps) {
-  const sectionIdx = sectionId - 1
-  const [items, setItems] = useState<responseType[]>([])
-  const navigate = useNavigate()
+  const [data, setData] = useState<SectionData | null>(null)
 
-  const handleSection = (id: number) => {
-    navigate(`/section/${id}`)
-  }
-
-  const handlePlaylist = (playlistId: number) => {
-    navigate(`/detail/playlist/${playlistId}`)
-  }
-  const section = auth ? sections.at(sectionIdx) : guestSections.at(sectionIdx)
   useEffect(() => {
-    const fetchData = async () => {
-      if (!section) return
-      const res = await section.fetch()
-      setItems(res)
+    let cancelled = false
+    section
+      .fetch()
+      .then((res) => !cancelled && setData(res))
+      .catch(console.error)
+    return () => {
+      cancelled = true
     }
-    fetchData()
-  }, [section])
+  }, [section, playlistVersion])
 
-  const sectionTitle = sections.at(sectionIdx)?.title ?? ''
-  const sectionDescription = sections.at(sectionIdx)?.description ?? ''
+  // 보여줄 게 없는 섹션은 빈 자리를 남기지 않는다.
+  if (!data || data.items.length === 0) return null
 
   return (
-    <section
-      className={`${styles.section} ${featured ? styles.featuredSection : ''}`}
-    >
-      <div className={styles.sectionHeader}>
-        <div className={styles.headerText}>
-          <h2 className={styles.sectionTitle}>{sectionTitle}</h2>
-          <p className={styles.sectionDescription}>{sectionDescription}</p>
+    <section className={ui.section}>
+      <div className={ui.sectionHeader}>
+        <div>
+          <h2 className={ui.sectionTitle}>{section.title}</h2>
+          <p className={ui.sectionDesc}>{section.description}</p>
         </div>
-
-        <button
-          className={styles.moreBtn}
-          onClick={() => handleSection(sectionId)}
-        >
-          더보기
-        </button>
+        <Link to={`/section/${section.id}`} className={ui.moreLink}>
+          모두 보기
+        </Link>
       </div>
-
-      <div className={`${styles.list} ${featured ? styles.featuredList : ''}`}>
-        {section?.kind === 'daily-track' ? (
-          <DailyTrackResSectionCard
-            items={items as YesterdayDailyTrack[]}
-            featured={featured}
-          />
-        ) : (
-          <PlaylistResSectionCard
-            items={items as SectionItem[]}
-            featured={featured}
-            handlePlaylist={handlePlaylist}
-            playlistVersion={playlistVersion}
-          />
-        )}
-      </div>
+      <SectionItems
+        data={data}
+        limit={HOME_ITEM_COUNT}
+        playlistVersion={playlistVersion}
+      />
     </section>
   )
 }

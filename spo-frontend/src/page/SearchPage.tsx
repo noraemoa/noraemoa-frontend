@@ -1,184 +1,150 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { searchTrack } from "../features/track/api/TrackApi";
-import type { Artist } from "../types/search";
-import styles from "../features/search/components/SearchPage.module.css";
-import { getArtist } from "../features/search/api/ArtistApi";
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { LuPlus } from 'react-icons/lu'
+import { useShell } from '../app/useShell'
 import {
   addTrackToPlaylist,
   getMyPlaylists,
-} from "../features/playlists/api/PlaylistApi";
-import type { Track, TrackCreateRequestDto } from "../types/track";
-import MenuModal from "../shared/modals/MenuModal";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import type { Playlist } from "../types/playlist";
-import SearchItems from "../features/search/components/SearchItems";
+} from '../features/playlists/api/PlaylistApi'
+import { searchTrack } from '../features/track/api/TrackApi'
+import { getErrorMessage } from '../shared/api/errorMessage'
+import ActionMenu from '../shared/components/ActionMenu/ActionMenu'
+import ExternalLinks from '../shared/components/ExternalLinks/ExternalLinks'
+import Toast from '../shared/components/Toast/Toast'
+import { useToast } from '../shared/components/Toast/useToast'
+import TrackRow from '../shared/components/TrackRow/TrackRow'
+import rowStyles from '../shared/components/TrackRow/TrackRow.module.css'
+import ui from '../shared/styles/ui.module.css'
+import type { Playlist } from '../types/playlist'
+import {
+  toTrackSummary,
+  type TrackDetails,
+  type TrackSummary,
+} from '../types/track'
+
+// 백엔드가 한 번에 내려주는 최대 곡 수
+const MAX_RESULTS = 30
 
 export default function SearchPage() {
-  const { id } = useParams();
-  const [tracks, setTracks] = useState<Track | null>(null);
-  const [artist, setArtist] = useState<Artist | null>(null);
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
-  const navigate = useNavigate();
-
-  const keyword = id ?? "";
-
-  const handleAddTrack = async (
-    playlistId: number,
-    dto: TrackCreateRequestDto,
-  ) => {
-    try {
-      await addTrackToPlaylist(playlistId, dto);
-      navigate(`/detail/playlist/${playlistId}`);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const handleFetchPlaylists = async () => {
-    try {
-      const playlistsRes = await getMyPlaylists();
-      const data = playlistsRes.data;
-
-      if (Array.isArray(data)) {
-        setPlaylists(data);
-      } else if (Array.isArray(data?.content)) {
-        setPlaylists(data.content);
-      } else {
-        setPlaylists([]);
-        console.error("Unexpected playlists response:", data);
-      }
-    } catch (e) {
-      console.error(e);
-      setPlaylists([]);
-    }
-  };
+  const keyword = useParams().id ?? ''
+  const { playlistVersion } = useShell()
+  const [tracks, setTracks] = useState<TrackDetails[]>([])
+  const [status, setStatus] = useState<'loading' | 'done' | 'error'>('loading')
+  const [playlists, setPlaylists] = useState<Playlist[]>([])
+  const { toastMessage, showToast } = useToast()
 
   useEffect(() => {
+    let cancelled = false
     const fetchTracks = async () => {
+      setStatus('loading')
       try {
-        const tracksRes = await searchTrack(keyword);
-        setTracks(tracksRes.data);
+        const res = await searchTrack(keyword)
+        if (cancelled) return
+        setTracks(res.tracks)
+        setStatus('done')
       } catch (e) {
-        console.error(e);
-        setTracks(null);
+        console.error(e)
+        if (cancelled) return
+        setTracks([])
+        setStatus('error')
       }
-    };
-
-    fetchTracks();
-  }, [keyword]);
+    }
+    fetchTracks()
+    return () => {
+      cancelled = true
+    }
+  }, [keyword])
 
   useEffect(() => {
-    if (!tracks?.tracks?.length) return;
+    getMyPlaylists().then(setPlaylists).catch(console.error)
+  }, [playlistVersion])
 
-    const fetchArtist = async () => {
-      try {
-        const artistId = tracks.tracks.at(0)?.artist?.artistId;
-        if (!artistId) return;
-        const artistRes = await getArtist(artistId);
-        setArtist(artistRes.data);
-      } catch (e) {
-        console.error(e);
-      }
-    };
+  const handleLikeChange = (liked: boolean, spotifyId: string) =>
+    setTracks((prev) =>
+      prev.map((item) =>
+        item.track.spotifyId === spotifyId
+          ? { ...item, track: { ...item.track, liked: !liked } }
+          : item
+      )
+    )
 
-    fetchArtist();
-  }, [tracks]);
-
-  useEffect(() => {
-    handleFetchPlaylists();
-  }, []);
+  const handleAddTrack = async (playlist: Playlist, track: TrackSummary) => {
+    try {
+      await addTrackToPlaylist(playlist.id, track)
+      showToast(`‘${playlist.title}’에 추가했어요.`)
+    } catch (e) {
+      console.error(e)
+      showToast(getErrorMessage(e, '추가하지 못했어요.'))
+    }
+  }
 
   return (
-    <div className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div className={styles.label}>Search</div>
-          <h1 className={styles.heroTitle}>“{keyword}” 검색 결과</h1>
-          <p className={styles.heroDescription}>
-            찾고 있는 곡을 둘러보고, 좋아요를 남기거나 플레이리스트에
-            추가해보세요.
+    <div className={ui.page}>
+      <header className={ui.pageHeader}>
+        <h1 className={ui.pageTitle}>‘{keyword}’ 검색 결과</h1>
+        {status === 'done' && tracks.length > 0 && (
+          <p className={ui.pageDesc}>
+            {tracks.length >= MAX_RESULTS
+              ? `가장 가까운 ${MAX_RESULTS}곡을 찾았어요.`
+              : `${tracks.length}곡을 찾았어요.`}
           </p>
+        )}
+      </header>
+
+      {status === 'error' && (
+        <div className={ui.empty}>
+          검색하지 못했어요. 잠시 후 다시 시도해주세요.
         </div>
-      </section>
+      )}
 
-      <section className={styles.resultsSection}>
-        <div className={styles.resultsHeader}>
-          <div className={styles.resultsHeaderText}>
-            <h2 className={styles.resultsTitle}>검색 결과</h2>
-            <p className={styles.resultsDescription}>
-              가장 관련도 높은 아티스트와 곡을 정리해서 보여드려요.
-            </p>
-          </div>
+      {status === 'done' && tracks.length === 0 && (
+        <div className={ui.empty}>
+          <p className={ui.emptyTitle}>노래모아에 아직 없는 곡이에요</p>
+          <p className={ui.pageDesc}>
+            영문 제목이나 아티스트 이름으로 다시 찾거나, 바로 들으러 가보세요.
+          </p>
+          <br />
+          <ExternalLinks name={keyword} />
         </div>
+      )}
 
-        <div className={styles.topSection}>
-          <div className={styles.artistBlock}>
-            <div className={styles.blockHeader}>
-              <h3 className={styles.blockTitle}>아티스트</h3>
-            </div>
-
-            <div className={styles.artistCard}>
-              <div className={styles.artistLabel}>대표 아티스트</div>
-              <img
-                src={artist?.images?.at(0)?.url}
-                alt={artist?.name ?? "artist"}
-                className={styles.artistImage}
+      {tracks.length > 0 && (
+        <ul className={rowStyles.list}>
+          {tracks.map(({ track }) => {
+            const summary = toTrackSummary(track)
+            return (
+              <TrackRow
+                key={track.spotifyId}
+                track={summary}
+                liked={track.liked}
+                onLikeChange={handleLikeChange}
+                action={
+                  <ActionMenu
+                    title="플레이리스트에 추가"
+                    emptyText="아직 만든 플레이리스트가 없어요."
+                    trigger={
+                      <button
+                        type="button"
+                        className={ui.iconBtn}
+                        aria-label={`${track.name} 플레이리스트에 추가`}
+                      >
+                        <LuPlus size={20} />
+                      </button>
+                    }
+                    items={playlists.map((p) => ({
+                      key: p.id,
+                      label: p.title,
+                      onSelect: () => handleAddTrack(p, summary),
+                    }))}
+                  />
+                }
               />
-              <div className={styles.artistName}>{artist?.name ?? keyword}</div>
-            </div>
-          </div>
+            )
+          })}
+        </ul>
+      )}
 
-          <div className={styles.trackBlock}>
-            <div className={styles.blockHeader}>
-              <h3 className={styles.blockTitle}>곡</h3>
-            </div>
-
-            <div className={styles.trackPanel}>
-              <SearchItems onLikeBtn={true} tracks={tracks}>
-                {(track) => (
-                  <MenuModal
-                    triggerName="+"
-                    className={styles.addBtn}
-                    key={track.trackId}
-                  >
-                    <DropdownMenu.Content
-                      className={styles.dropdownContent}
-                      side="bottom"
-                      align="end"
-                      sideOffset={19}
-                      collisionPadding={3}
-                      sticky="always"
-                    >
-                      {Array.isArray(playlists) &&
-                        playlists.map((p) => (
-                          <DropdownMenu.Item asChild key={p.id}>
-                            <button
-                              type="button"
-                              className={styles.menuItem}
-                              onClick={() =>
-                                handleAddTrack(p.id, {
-                                  spotifyId: track.spotifyId,
-                                  name: track.name,
-                                  artist: track.artistName,
-                                  album: track.album,
-                                  imageUrl: track.imageUrl,
-                                  durationMs: track.durationMs,
-                                })
-                              }
-                            >
-                              {p.title}
-                            </button>
-                          </DropdownMenu.Item>
-                        ))}
-                    </DropdownMenu.Content>
-                  </MenuModal>
-                )}
-              </SearchItems>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Toast message={toastMessage} />
     </div>
-  );
+  )
 }

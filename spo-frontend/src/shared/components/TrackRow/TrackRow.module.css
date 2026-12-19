@@ -1,0 +1,133 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  transition: background var(--ease);
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.index {
+  flex: 0 0 20px;
+  color: var(--sub);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.main {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  border-radius: var(--radius-s);
+  text-align: left;
+}
+
+.main .cover {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.name,
+.artist,
+.album {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.main:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.artist,
+.album,
+.duration {
+  color: var(--sub);
+  font-size: 14px;
+}
+
+.album {
+  flex: 0 1 220px;
+}
+
+.duration {
+  flex: 0 0 40px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+@container main (min-width: 640px) {
+  /* 줄 안쪽 여백만큼 내밀어 표지를 화면 왼쪽 선에 맞춘다. */
+  .list {
+    margin-inline: -12px;
+  }
+}
+
+@container main (max-width: 880px) {
+  .album {
+    display: none;
+  }
+}
+
+@container main (max-width: 639.98px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  .row:hover {
+    background: none;
+  }
+
+  .main {
+    gap: 12px;
+  }
+
+  .index,
+  .duration {
+    display: none;
+  }
+
+  .actions > * {
+    width: 34px;
+  }
+
+  .rating {
+    order: 1;
+    width: 100%;
+    padding-left: 60px;
+  }
+}

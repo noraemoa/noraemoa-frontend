@@ -12,6 +12,6 @@ export default function AppInit() {
     bootstrapAuth().finally(() => setReady(true))
   }, [])
 
-  if (!ready) return <div>Loading...</div>
+  if (!ready) return null
   return <RouterProvider router={router} />
 }

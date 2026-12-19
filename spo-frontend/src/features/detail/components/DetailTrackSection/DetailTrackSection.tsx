@@ -1,151 +1,148 @@
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-
-import styles from './DetailTrackSection.module.css'
-import type { Track } from '../../../../types/track'
-import {
-  getTrackMenuActions,
-  type TrackMenuAction,
-} from '../../policies/trackMenuActions'
 import { useEffect, useState } from 'react'
-import TrackLikeBtn from '../../../../shared/components/TrackLikeBtn'
+import { LuEllipsis } from 'react-icons/lu'
+import type { Source } from '../../../../page/PlaylistDetailPage'
+import ActionMenu from '../../../../shared/components/ActionMenu/ActionMenu'
 import TrackRatingBtn from '../../../../shared/components/TrackRatingBtn/TrackRatingBtn'
+import TrackRow from '../../../../shared/components/TrackRow/TrackRow'
+import rowStyles from '../../../../shared/components/TrackRow/TrackRow.module.css'
+import ui from '../../../../shared/styles/ui.module.css'
+import {
+  toTrackSummary,
+  type RecommendedTrackItem,
+  type Track,
+  type TrackSummary,
+} from '../../../../types/track'
+import { rateTrackByRequest } from '../../../request/api/RequestApi'
+import styles from './DetailTrackSection.module.css'
 
 interface DetailTrackSectionProps {
-  source: string | null
+  source: Source
+  validId: number
   isOwner: boolean
-  tracks: Track | null
+  // 요청이면 배열, 플레이리스트면 Track
+  tracks: Track | RecommendedTrackItem[] | null
   deleteTrack: (trackId: number) => Promise<void>
+}
+
+interface Row {
+  trackId?: number
+  summary: TrackSummary
+  liked: boolean
+  // 요청에만 있다. 아직 안 줬으면 0.
+  rating?: number
+}
+
+const toRows = (tracks: DetailTrackSectionProps['tracks']): Row[] => {
+  if (!tracks) return []
+  if (Array.isArray(tracks)) {
+    return tracks.map((t) => ({
+      trackId: t.trackId,
+      summary: {
+        spotifyId: t.spotifyId,
+        name: t.trackName,
+        artist: t.artistName,
+        album: t.albumName,
+        imageUrl: t.imageUrl,
+        durationMs: t.durationMs,
+      },
+      liked: t.liked,
+      rating: t.rating ?? 0,
+    }))
+  }
+  return tracks.tracks.map(({ track }) => ({
+    trackId: track.trackId,
+    summary: toTrackSummary(track),
+    liked: track.liked,
+  }))
 }
 
 export default function DetailTrackSection({
   source,
+  validId,
   isOwner,
   tracks,
   deleteTrack,
 }: DetailTrackSectionProps) {
-  const [localTracks, setLocalTracks] = useState<Track | null>(tracks)
-  const [trackRate, setTrackRate] = useState(0)
+  const [rows, setRows] = useState<Row[]>(() => toRows(tracks))
+
   useEffect(() => {
-    setLocalTracks(tracks)
+    setRows(toRows(tracks))
   }, [tracks])
 
-  const handleSetLocalTracks = (liked: boolean, spotifyId: string) => {
-    setLocalTracks((prev) => {
-      if (!prev?.tracks) return prev
+  const handleLikeChange = (liked: boolean, spotifyId: string) =>
+    setRows((prev) =>
+      prev.map((row) =>
+        row.summary.spotifyId === spotifyId ? { ...row, liked: !liked } : row
+      )
+    )
 
-      return {
-        ...prev,
-        tracks: prev.tracks.map((item) => ({
-          track:
-            item.track.spotifyId === spotifyId
-              ? { ...item.track, liked: !liked }
-              : item.track,
-          artist: item.artist,
-        })),
-      }
-    })
+  const handleRateTrack = async (trackId: number, value: number) => {
+    try {
+      const { rating } = await rateTrackByRequest(validId, trackId, value)
+      setRows((prev) =>
+        prev.map((row) => (row.trackId === trackId ? { ...row, rating } : row))
+      )
+    } catch (e) {
+      console.error(e)
+    }
   }
 
-  const handleRateTrack = (spotifyId: string, value: number) => {
-    setTrackRate(value)
-    console.log('rate track', spotifyId, value)
+  if (rows.length === 0) {
+    return (
+      <div className={`${ui.empty} ${styles.section}`}>
+        아직 담긴 곡이 없어요.
+      </div>
+    )
   }
 
   return (
-    <div className={styles.body}>
-      <div className={styles.trackHeader}>
-        <div className={styles.colIndex}>#</div>
-        <div className={styles.colTitle}>제목</div>
-        <div className={styles.colMeta}>아티스트</div>
-        <div className={styles.colRight}>길이</div>
-        <div className={styles.colRating}></div>
-        <div className={styles.colLike}></div>
-        <div className={styles.colMore}></div>
-      </div>
-
-      <div className={styles.trackList}>
-        {localTracks?.tracks?.map((track, idx) => {
-          const actions: TrackMenuAction[] = getTrackMenuActions({
-            source,
-            isOwner,
-            trackId: track.track.trackId ?? null,
-            onDeleteTrack: deleteTrack,
-          })
-          return (
-            <div key={track.track.trackId} className={styles.trackRow}>
-              <div className={styles.colIndex}>{idx + 1}</div>
-              <div className={styles.colTitle}>
-                <div className={styles.trackName}>{track.track.name}</div>
-              </div>
-              <div className={styles.colMeta}>
-                {track.track.artistName ?? '-'}
-              </div>
-              <div className={styles.colRight}>
-                <span className={styles.duration}>
-                  {Math.floor(track.track.durationMs / 60000)}:
-                  {Math.floor((track.track.durationMs % 60000) / 1000)
-                    .toString()
-                    .padStart(2, '0')}
-                </span>
-              </div>
-
-              <div>
-                <TrackRatingBtn
-                  rating={trackRate ?? 0}
-                  onRate={(value) =>
-                    handleRateTrack(track.track.spotifyId ?? '', value)
-                  }
-                  className={styles.ratingBtn}
-                />
-              </div>
-
-              <TrackLikeBtn
-                isLike={track.track.liked}
-                trackDto={{
-                  spotifyId: track.track.spotifyId,
-                  name: track.track.name,
-                  artist: track.artist?.name,
-                  album: track.track.album,
-                  imageUrl: track.track.imageUrl,
-                  durationMs: track.track.durationMs,
-                }}
-                handleSetLocalTracks={handleSetLocalTracks}
-                className={styles.likeBtn}
+    <ul className={`${rowStyles.list} ${styles.section}`}>
+      {rows.map(({ trackId, summary, liked, rating }, idx) => (
+        <TrackRow
+          key={summary.spotifyId}
+          index={idx + 1}
+          track={summary}
+          liked={liked}
+          onLikeChange={handleLikeChange}
+          rating={
+            rating !== undefined &&
+            trackId !== undefined && (
+              <TrackRatingBtn
+                rating={rating}
+                onRate={(value) => handleRateTrack(trackId, value)}
               />
-
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild>
-                  <button className={styles.moreButton}>•••</button>
-                </DropdownMenu.Trigger>
-
-                <DropdownMenu.Content
-                  className={styles.dropdownContent}
-                  side="bottom"
-                  align="end"
-                  sideOffset={19}
-                  collisionPadding={3}
-                  sticky="always"
-                >
-                  {actions.map((a) => (
-                    <DropdownMenu.Item asChild key={a.key}>
-                      <button
-                        type="button"
-                        className={styles.menuItem}
-                        onClick={a.onSelect}
-                      >
-                        {a.label}
-                      </button>
-                    </DropdownMenu.Item>
-                  ))}
-                  <DropdownMenu.Separator
-                    className={styles.dropdownSeparator}
-                  />
-                </DropdownMenu.Content>
-              </DropdownMenu.Root>
-            </div>
-          )
-        })}
-      </div>
-    </div>
+            )
+          }
+          action={
+            isOwner &&
+            trackId !== undefined && (
+              <ActionMenu
+                trigger={
+                  <button
+                    type="button"
+                    className={ui.iconBtn}
+                    aria-label={`${summary.name} 더보기`}
+                  >
+                    <LuEllipsis size={20} />
+                  </button>
+                }
+                items={[
+                  {
+                    key: 'remove',
+                    label:
+                      source === 'playlist'
+                        ? '플레이리스트에서 빼기'
+                        : '추천 목록에서 빼기',
+                    onSelect: () => {
+                      deleteTrack(trackId).catch(console.error)
+                    },
+                  },
+                ]}
+              />
+            )
+          }
+        />
+      ))}
+    </ul>
   )
 }

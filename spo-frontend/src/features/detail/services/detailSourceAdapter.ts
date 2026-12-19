@@ -1,8 +1,9 @@
-import type { Detail } from '../../../page/PlaylistDetailPage'
-import type { PlaylistDetails } from '../../../types/playlist'
-import type { RequestDetail } from '../../../types/request'
-import type { MyTrack } from '../../../types/search'
-import type { SpotifyTrack, Track } from '../../../types/track'
+import type { Detail } from "../../../page/PlaylistDetailPage";
+import type {
+  RecommendedTrackItem,
+  Track,
+  TrackSummary,
+} from "../../../types/track";
 import {
   addTrackToPlaylist,
   deleteTrackByPlaylist,
@@ -10,93 +11,72 @@ import {
   getPlaylistTracks,
   updatePlaylistTitle,
   uploadPlaylistThumbnail,
-} from '../../playlists/api/PlaylistApi'
+} from "../../playlists/api/PlaylistApi";
 import {
   addTrackToRequest,
   deleteTrackByRequest,
-  getRequestFeedDetails,
+  getRequestDetails,
   getRequestTracks,
   updateRequestTitle,
   uploadRequestThumbnail,
-} from '../../request/api/RequestApi'
+} from "../../request/api/RequestApi";
 
 export interface DetailSourceAdapter {
-  getDetail(id: number): Promise<Detail>
-  getTracks(id: number): Promise<Track>
-  uploadThumbnail(id: number, file: File): Promise<void>
-  updateTitle(id: number, title: string): Promise<void>
-  deleteTrack(id: number, trackId: number): Promise<void>
-  addTrack(id: number, track: SpotifyTrack): Promise<void>
+  getDetail(id: number): Promise<Detail>;
+  getTracks(id: number): Promise<Track | RecommendedTrackItem[]>;
+  uploadThumbnail(id: number, file: File): Promise<void>;
+  updateTitle(id: number, title: string): Promise<void>;
+  deleteTrack(id: number, trackId: number): Promise<void>;
+  addTrack(id: number, track: TrackSummary): Promise<void>;
 }
 
 export function createDetailSourceAdapter(source: string): DetailSourceAdapter {
-  if (source === 'request') {
+  if (source === "request") {
     return {
       async getDetail(id) {
-        const res = (await getRequestFeedDetails(id)).data as RequestDetail
+        const res = await getRequestDetails(id);
         return {
           userId: res.userId,
           username: res.username,
           title: res.title,
-          thumbnailUrl: res.thumbnailUrl ?? null,
-          visibility: 'PUBLIC',
-        }
+          thumbnailUrl: res.thumbnailUrl,
+          visibility: "PUBLIC",
+          createdAt: res.createdAt,
+        };
       },
       async getTracks(id) {
-        const res = await getRequestTracks(id)
-        const mapped: Track = {
-          tracks: (res.data as MyTrack[]).map((t) => ({
-            track: {
-              trackId: t.trackId,
-              spotifyId: t.spotifyTrack.spotifyId,
-              name: t.spotifyTrack.name,
-              artistName: t.spotifyTrack.artistName,
-              album: t.spotifyTrack.album,
-              imageUrl: t.spotifyTrack.imageUrl,
-              durationMs: t.spotifyTrack.durationMs,
-              liked: t.spotifyTrack.liked,
-            },
-          })),
-        }
-        return mapped
+        return getRequestTracks(id);
       },
       async uploadThumbnail(id, file) {
-        await uploadRequestThumbnail(id, file)
+        await uploadRequestThumbnail(id, file);
       },
       async updateTitle(id, title) {
-        await updateRequestTitle(id, title)
+        await updateRequestTitle(id, title);
       },
       async deleteTrack(id, trackId) {
-        await deleteTrackByRequest(id, trackId)
+        await deleteTrackByRequest(id, trackId);
       },
       async addTrack(id, track) {
-        await addTrackToRequest(id, {
-          spotifyId: track.spotifyId,
-          name: track.name,
-          artist: track.artistName,
-          album: track.album,
-          imageUrl: track.imageUrl,
-          durationMs: track.durationMs,
-        })
+        await addTrackToRequest(id, track);
       },
-    }
+    };
   }
   return {
     async getDetail(id) {
-      const res = (await getPlaylistDetails(id)).data as PlaylistDetails
+      const res = await getPlaylistDetails(id);
       return {
         userId: res.userId,
         username: res.username,
         title: res.title,
-        thumbnailUrl: res.thumbnailUrl ?? null,
+        thumbnailUrl: res.thumbnailUrl,
         visibility: res.visibility,
         liked: res.liked,
-      }
+      };
     },
     async getTracks(id) {
-      const res = await getPlaylistTracks(id)
+      const res = await getPlaylistTracks(id);
       const mapped: Track = {
-        tracks: (res.data as MyTrack[]).map((t) => ({
+        tracks: res.map((t) => ({
           track: {
             trackId: t.trackId,
             spotifyId: t.spotifyTrack.spotifyId,
@@ -108,27 +88,20 @@ export function createDetailSourceAdapter(source: string): DetailSourceAdapter {
             liked: t.spotifyTrack.liked,
           },
         })),
-      }
-      return mapped
+      };
+      return mapped;
     },
     async uploadThumbnail(id, file) {
-      await uploadPlaylistThumbnail(id, file)
+      await uploadPlaylistThumbnail(id, file);
     },
     async updateTitle(id, title) {
-      await updatePlaylistTitle(id, title)
+      await updatePlaylistTitle(id, title);
     },
     async deleteTrack(id, trackId) {
-      await deleteTrackByPlaylist(id, trackId)
+      await deleteTrackByPlaylist(id, trackId);
     },
     async addTrack(id, track) {
-      await addTrackToPlaylist(id, {
-        spotifyId: track.spotifyId,
-        name: track.name,
-        artist: track.artistName,
-        album: track.album,
-        imageUrl: track.imageUrl,
-        durationMs: track.durationMs,
-      })
+      await addTrackToPlaylist(id, track);
     },
-  }
+  };
 }

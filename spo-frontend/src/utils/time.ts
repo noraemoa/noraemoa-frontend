@@ -30,3 +30,9 @@ export function formatFeedTime(dateString: string) {
 
   return `${y}-${m}-${d} ${h}:${min}`
 }
+
+export function formatDuration(durationMs?: number | null) {
+  if (!durationMs) return ''
+  const seconds = Math.floor(durationMs / 1000)
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}

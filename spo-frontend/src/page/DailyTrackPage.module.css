@@ -1,0 +1,18 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+.records {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(32px, 5cqi, 56px);
+}
+
+@container main (max-width: 959.98px) {
+  .records {
+    flex-direction: column;
+    gap: 48px;
+  }
+}

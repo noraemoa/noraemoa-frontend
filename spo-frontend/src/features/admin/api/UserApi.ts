@@ -1,32 +1,14 @@
-import { api } from '../../../shared/api/client'
+import { api } from "../../../shared/api/client";
+import type { UserResponse } from "../../../types/user";
 
+// ADMIN 전용
 export async function getUsers() {
-  try {
-    const users = await api.get('/users')
-    return users
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<UserResponse[]>("/users");
+  return res.data;
 }
 
+// ADMIN 또는 본인
 export async function getUser(userId: number) {
-  try {
-    const userInfo = await api.get(`/users/${userId}`)
-    return userInfo
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
-}
-
-export async function addUser(name: string, password: string) {
-  try {
-    const data = { name, password }
-    const response = await api.post('/users', data)
-    return response
-  } catch (error) {
-    console.error('Error: ' + error)
-    throw error
-  }
+  const res = await api.get<UserResponse>(`/users/${userId}`);
+  return res.data;
 }
