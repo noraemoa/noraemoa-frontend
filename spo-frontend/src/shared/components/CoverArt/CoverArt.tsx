@@ -19,6 +19,8 @@ interface CoverArtProps {
   header?: ReactNode
   // 작은 칸에서는 제목 대신 첫 글자만 보여준다.
   compact?: boolean
+  // 120px 이하로 보여줄 때. compact 는 항상 작은 칸으로 본다.
+  small?: boolean
   className?: string
 }
 
@@ -29,6 +31,7 @@ export default function CoverArt({
   index,
   header,
   compact = false,
+  small = compact,
   className = '',
 }: CoverArtProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
@@ -47,9 +50,10 @@ export default function CoverArt({
   }
 
   const tone = ((index ?? toneOf(title)) % TONE_COUNT) + 1
+  const token = small && tone === 5 ? '--cover-5-small' : `--cover-${tone}`
   const colors = {
-    '--cover-bg': `var(--cover-${tone})`,
-    '--cover-ink': `var(--cover-${tone}-ink)`,
+    '--cover-bg': `var(${token})`,
+    '--cover-ink': `var(${token}-ink)`,
   } as CSSProperties
 
   return (

@@ -1,11 +1,16 @@
+/* 테두리는 페이지 끝까지 이어지고, 안쪽 메뉴만 스크롤을 따라온다. */
 .side {
+  align-self: stretch;
+  border-right: 1px solid var(--line);
+}
+
+.inner {
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
   height: 100dvh;
   padding: 28px 20px 0;
-  border-right: 1px solid var(--line);
 }
 
 .logo {

@@ -8,6 +8,11 @@
   padding: 40px var(--page-x) 8px;
 }
 
+/* 전구 줄 아래로 내린다. */
+:global([data-theme='christmas']) .header {
+  padding-top: 60px;
+}
+
 .logo {
   display: none;
 }
@@ -100,10 +105,6 @@
     flex-wrap: wrap;
     gap: 8px 12px;
     padding-top: 12px;
-  }
-
-  :global([data-theme='christmas']) .header {
-    padding-top: 48px;
   }
 
   .actions {

@@ -41,38 +41,40 @@ export default function PlaylistSide({
 
   return (
     <aside className={styles.side}>
-      <div className={styles.logo}>
-        <Logo />
-      </div>
-
-      <nav className={styles.nav} aria-label="주요 메뉴">
-        {navItems.map(({ to, label, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navActive : ''}`
-            }
-          >
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-
-      {isAuthenticated ? (
-        <Library
-          playlistVersion={playlistVersion}
-          refreshPlaylists={refreshPlaylists}
-        />
-      ) : (
-        <div className={styles.guest}>
-          <p>로그인하면 플레이리스트를 만들고 곡을 추천받을 수 있어요.</p>
-          <Link to="/login" className={ui.btnGhost}>
-            로그인
-          </Link>
+      <div className={styles.inner}>
+        <div className={styles.logo}>
+          <Logo />
         </div>
-      )}
+
+        <nav className={styles.nav} aria-label="주요 메뉴">
+          {navItems.map(({ to, label, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `${styles.navItem} ${isActive ? styles.navActive : ''}`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {isAuthenticated ? (
+          <Library
+            playlistVersion={playlistVersion}
+            refreshPlaylists={refreshPlaylists}
+          />
+        ) : (
+          <div className={styles.guest}>
+            <p>로그인하면 플레이리스트를 만들고 곡을 추천받을 수 있어요.</p>
+            <Link to="/login" className={ui.btnGhost}>
+              로그인
+            </Link>
+          </div>
+        )}
+      </div>
     </aside>
   )
 }

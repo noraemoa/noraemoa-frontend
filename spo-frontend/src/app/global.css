@@ -36,6 +36,8 @@
   --cover-4-ink: #141414;
   --cover-5: #2a2a27;
   --cover-5-ink: #f4f2ec;
+  --cover-5-small: var(--cover-5);
+  --cover-5-small-ink: var(--cover-5-ink);
   --cover-6: #f4f2ec;
   --cover-6-ink: #141414;
 }
@@ -76,6 +78,9 @@
   --cover-4-ink: #add8e6;
   --cover-5: #f4f7fb;
   --cover-5-ink: #0d1626;
+  /* 작은 썸네일에서는 흰 표지가 튀어 보여 초록으로 바꾼다. */
+  --cover-5-small: #2e6f40;
+  --cover-5-small-ink: #f4f7fb;
   --cover-6: #2e6f40;
   --cover-6-ink: #f4f7fb;
 }

@@ -37,7 +37,9 @@ export default function DailyTrackHero({
           className={`${styles.cover} ${styles.emptyCover}`}
           onClick={onFindTrack}
         >
-          <LuPlus size={32} />
+          <span className={styles.plus}>
+            <LuPlus size={26} aria-hidden="true" />
+          </span>
           오늘의 곡 고르기
         </button>
       )}

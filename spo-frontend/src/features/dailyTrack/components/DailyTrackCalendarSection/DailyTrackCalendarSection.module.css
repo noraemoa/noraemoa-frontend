@@ -20,7 +20,7 @@
   aspect-ratio: 1 / 1;
   padding: 8px 10px;
   border-radius: var(--radius-s);
-  background: var(--surface);
+  border: 1px solid var(--line);
   color: var(--sub);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -28,13 +28,25 @@
 }
 
 .today {
+  border: 2px solid var(--fg);
+}
+
+.todayNumber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0 0 -6px;
+  border-radius: 50%;
   background: var(--accent);
-  color: var(--on-accent);
+  color: #141414;
   font-weight: 700;
 }
 
 .recorded {
   padding: 0;
+  border: 0;
   overflow: hidden;
 }
 
@@ -76,6 +88,10 @@
   .cell {
     padding: 4px 6px;
     font-size: 12px;
+  }
+
+  .todayNumber {
+    margin: -2px 0 0 -4px;
   }
 
   .recorded {

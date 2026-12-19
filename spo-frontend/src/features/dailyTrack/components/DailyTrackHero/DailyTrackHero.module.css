@@ -18,18 +18,27 @@
   justify-content: center;
   gap: 12px;
   aspect-ratio: 1 / 1;
-  border: 2px dashed var(--line-strong);
-  color: var(--sub);
-  font-weight: 600;
-  transition:
-    background var(--ease),
-    border-color var(--ease);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+  transition: border-color var(--ease);
 }
 
 .emptyCover:hover {
   border-color: var(--fg);
-  background: var(--accent-soft);
-  color: var(--fg);
+}
+
+.plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--btn);
+  color: var(--btn-ink);
 }
 
 .date {

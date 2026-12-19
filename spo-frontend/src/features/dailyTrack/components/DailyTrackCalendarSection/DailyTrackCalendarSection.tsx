@@ -87,12 +87,18 @@ export default function DailyTrackCalendarSection({
 
           const track = trackMap.get(cell.dateKey)
           if (!track) {
+            const isToday = cell.dateKey === today
             return (
               <div
                 key={cell.dateKey}
-                className={`${styles.cell} ${cell.dateKey === today ? styles.today : ''}`}
+                className={`${styles.cell} ${isToday ? styles.today : ''}`}
+                aria-current={isToday ? 'date' : undefined}
               >
-                {cell.dayNumber}
+                {isToday ? (
+                  <span className={styles.todayNumber}>{cell.dayNumber}</span>
+                ) : (
+                  cell.dayNumber
+                )}
               </div>
             )
           }

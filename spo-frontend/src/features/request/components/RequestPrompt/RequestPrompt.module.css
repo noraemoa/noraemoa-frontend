@@ -31,6 +31,10 @@
   font-weight: 700;
 }
 
+.form button:disabled {
+  opacity: 0.45;
+}
+
 .error {
   margin-top: 12px;
 }

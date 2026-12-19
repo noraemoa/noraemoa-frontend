@@ -62,6 +62,7 @@ export default function CommunityHome() {
               <CoverArt
                 src={thumbnailSrc(request.thumbnailUrl, playlistVersion)}
                 title={request.title}
+                small
                 className={styles.thumbnail}
               />
               <div className={styles.content}>
