@@ -1,13 +1,14 @@
-import PlaylistSide from '../widgets/PlaylistSide/PlaylistSide'
-import Header from '../widgets/Header/Header'
-import FooterPlayer from '../widgets/FooterPlayer/FooterPlayer'
-import styles from './Layout.module.css'
-import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { useCallback, useState } from 'react'
+import { Outlet, ScrollRestoration } from 'react-router-dom'
+import TrackInfoModal from '../shared/components/TrackInfoModal/TrackInfoModal'
+import BottomNav from '../widgets/BottomNav/BottomNav'
+import Header from '../widgets/Header/Header'
+import PlaylistSide from '../widgets/PlaylistSide/PlaylistSide'
+import type { ShellContext } from './useShell'
+import styles from './Layout.module.css'
 
-function Layout() {
+export default function Layout() {
   const [playlistVersion, setPlaylistVersion] = useState(0)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   const refreshPlaylists = useCallback(
     () => setPlaylistVersion((v) => v + 1),
@@ -15,35 +16,26 @@ function Layout() {
   )
 
   return (
-    <>
-      <div
-        className={styles.mainContainer}
-        data-sidebar-collapsed={sidebarCollapsed ? 'true' : 'false'}
-      >
-        <div className={styles.header}>
-          <Header />
-        </div>
+    <div className={styles.shell}>
+      <PlaylistSide
+        playlistVersion={playlistVersion}
+        refreshPlaylists={refreshPlaylists}
+      />
 
-        <div className={styles.playlistSide}>
-          <PlaylistSide
-            playlistVersion={playlistVersion}
-            refreshPlaylists={refreshPlaylists}
-            sidebarCollapsed={sidebarCollapsed}
-            setSidebarCollapsed={setSidebarCollapsed}
+      <div className={styles.main}>
+        <Header refreshPlaylists={refreshPlaylists} />
+        <main>
+          <Outlet
+            context={
+              { refreshPlaylists, playlistVersion } satisfies ShellContext
+            }
           />
-        </div>
-
-        <div className={styles.homePage}>
-          <Outlet context={{ refreshPlaylists, playlistVersion }} />
-        </div>
-
-        <div className={styles.footerPlayer}>
-          <FooterPlayer />
-        </div>
+        </main>
       </div>
+
+      <BottomNav />
+      <TrackInfoModal />
       <ScrollRestoration />
-    </>
+    </div>
   )
 }
-
-export default Layout

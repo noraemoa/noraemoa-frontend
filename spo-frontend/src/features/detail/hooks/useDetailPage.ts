@@ -3,8 +3,8 @@ import type { Detail } from "../../../page/PlaylistDetailPage";
 import { createDetailSourceAdapter } from "../services/detailSourceAdapter";
 import type {
   RecommendedTrackItem,
-  SpotifyTrack,
   Track,
+  TrackSummary,
 } from "../../../types/track";
 
 // 요청 썸네일은 생성 후 백그라운드에서 만들어진다(10초 이상). 새로 만든 요청만 잠시 기다린다.
@@ -21,14 +21,23 @@ export function useDetailPage(
 
     return createDetailSourceAdapter(source);
   }, [source]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [tracks, setTracks] = useState<Track | RecommendedTrackItem[] | null>(
     null,
   );
 
+  // 다른 상세로 옮기면 이전 내용을 비운다. 같은 상세의 새로고침 때는 그대로 둔다.
+  useEffect(() => {
+    setDetail(null);
+    setTracks(null);
+  }, [adapter, id]);
+
   const reload = useCallback(async () => {
-    if (!adapter || !id) return;
+    if (!adapter || !id) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const [detailData, trackData] = await Promise.all([
@@ -110,7 +119,7 @@ export function useDetailPage(
   );
 
   const addTrack = useCallback(
-    async (track: SpotifyTrack) => {
+    async (track: TrackSummary) => {
       if (!adapter || !id) return;
       await adapter.addTrack(id, track);
       await reload();

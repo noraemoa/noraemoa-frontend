@@ -1,196 +1,158 @@
-import { useEffect, useState } from "react";
-import styles from "./PlaylistSide.module.css";
-import { useNavigate } from "react-router-dom";
-import {
-  addRequest,
-  getMyRequests,
-} from "../../features/request/api/RequestApi";
-import { useAuthStore } from "../../shared/auth/authStore";
-import PlaylistCreateModal from "../../shared/modals/PlaylistCreateModal";
-import RequestPlaylistSide from "./components/RequestPlaylistSide/RequestPlaylistSide";
-import type { Request } from "../../types/request";
-import {
-  addPlaylist,
-  getMyPlaylists,
-} from "../../features/playlists/api/PlaylistApi";
-import type { Playlist } from "../../types/playlist";
-import MyPlaylistSide from "./components/MyPlaylistSide/MyPlaylistSide";
-import MenuModal from "../../shared/modals/MenuModal";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { useEffect, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { LuPlus } from 'react-icons/lu'
+import { getMyPlaylists } from '../../features/playlists/api/PlaylistApi'
+import { getMyRequests } from '../../features/request/api/RequestApi'
+import { useAuthStore } from '../../shared/auth/authStore'
+import CoverArt from '../../shared/components/CoverArt/CoverArt'
+import ui from '../../shared/styles/ui.module.css'
+import { thumbnailSrc } from '../../utils/image'
+import CreateMenu from '../CreateMenu/CreateMenu'
+import Logo from '../Logo/Logo'
+import { navItems } from '../navItems'
+import styles from './PlaylistSide.module.css'
 
-export type PlaylistSideProps = {
-  playlistVersion: number;
-  refreshPlaylists: () => void;
-  sidebarCollapsed: boolean;
-  setSidebarCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
-};
+type Kind = 'playlist' | 'request'
+type LibraryItem = { id: number; title: string; thumbnailUrl: string | null }
 
-type Kind = "playlist" | "request";
-type ModalKind = Kind | null;
+const TABS: { kind: Kind; label: string; empty: string }[] = [
+  {
+    kind: 'playlist',
+    label: '플레이리스트',
+    empty: '아직 만든 플레이리스트가 없어요.',
+  },
+  {
+    kind: 'request',
+    label: '추천받은 플리',
+    empty: '아직 추천받은 플리가 없어요.',
+  },
+]
 
-const OPTIONS: { optionName: string; kind: Kind }[] = [
-  { optionName: "내 플레이리스트", kind: "playlist" },
-  { optionName: "추천 플레이리스트", kind: "request" },
-];
+interface PlaylistSideProps {
+  playlistVersion: number
+  refreshPlaylists: () => void
+}
 
 export default function PlaylistSide({
   playlistVersion,
   refreshPlaylists,
-  sidebarCollapsed,
-  setSidebarCollapsed,
 }: PlaylistSideProps) {
-  const [requests, setRequests] = useState<Request[]>([]);
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
-
-  const [optionOpen, setOptionOpen] = useState(false);
-  const [selectedKind, setSelectedKind] = useState<Kind>("playlist");
-  const [activeModal, setActiveModal] = useState<ModalKind>(null);
-
-  const navigate = useNavigate();
-
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-
-  useEffect(() => {
-    // 비로그인 상태에서는 두 API 모두 401 이다.
-    if (!isAuthenticated) return;
-    const fetchLists = async () => {
-      try {
-        if (selectedKind === "playlist") {
-          setPlaylists(await getMyPlaylists());
-        } else {
-          setRequests(await getMyRequests());
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    fetchLists();
-  }, [selectedKind, isAuthenticated, playlistVersion]);
-
-  const handleSidebar = () => setSidebarCollapsed((s) => !s);
-  const closeModal = () => setActiveModal(null);
-
-  const addApi = activeModal === "request" ? addRequest : addPlaylist;
-
-  const handleCreated = async (newId: number) => {
-    refreshPlaylists();
-    closeModal();
-    setSelectedKind(activeModal ?? "playlist");
-    navigate(`/detail/${activeModal ?? "playlist"}/${newId}`);
-  };
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
 
   return (
-    <>
-      <div
-        data-collapsed={sidebarCollapsed ? "true" : "false"}
-        className={styles.playlistSideContainer}
-      >
-        <div className={styles.plsHeader}>
-          <button
-            type="button"
-            className={styles.sideToggleBtn}
-            onClick={handleSidebar}
-            aria-label={sidebarCollapsed ? "사이드바 열기" : "사이드바 접기"}
-            title={sidebarCollapsed ? "사이드바 열기" : "사이드바 접기"}
-          >
-            {sidebarCollapsed ? "≡" : "사이드바"}
-          </button>
-
-          {!sidebarCollapsed && (
-            <div className={styles.optionWrapper}>
-              <div
-                className={styles.plsTitle}
-                onClick={() => setOptionOpen((prev) => !prev)}
-              >
-                <p>
-                  {OPTIONS.find((o) => o.kind === selectedKind)!.optionName}
-                </p>
-                <span className={styles.chevron}>{optionOpen ? "−" : "+"}</span>
-              </div>
-
-              {optionOpen && (
-                <div className={styles.optionDropdown}>
-                  {OPTIONS.map((o) => (
-                    <div
-                      key={o.optionName}
-                      className={`${styles.option} ${
-                        selectedKind === o.kind ? styles.optionActive : ""
-                      }`}
-                      onClick={() => {
-                        setSelectedKind(o.kind);
-                        setOptionOpen(false);
-                      }}
-                    >
-                      {o.optionName}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          <MenuModal
-            triggerName={!sidebarCollapsed ? "+ 만들기" : "+"}
-            className={styles.createTrigger}
-          >
-            <DropdownMenu.Content
-              className={styles.dropdownContent}
-              side="bottom"
-              align="end"
-              sideOffset={19}
-              collisionPadding={3}
-              sticky="always"
-            >
-              <DropdownMenu.Item asChild>
-                <button
-                  type="button"
-                  className={styles.menuItem}
-                  onClick={() => setActiveModal("playlist")}
-                >
-                  플레이리스트
-                </button>
-              </DropdownMenu.Item>
-
-              <DropdownMenu.Separator className={styles.dropdownSeparator} />
-
-              <DropdownMenu.Item asChild>
-                <button
-                  type="button"
-                  className={styles.menuItem}
-                  onClick={() => setActiveModal("request")}
-                >
-                  플리 요청
-                </button>
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </MenuModal>
-
-          <PlaylistCreateModal
-            isOpen={isAuthenticated && activeModal !== null}
-            onClose={closeModal}
-            onCreated={handleCreated}
-            addApi={addApi}
-            label={activeModal === "request" ? "요청 내용" : "제목"}
-          />
-        </div>
-
-        <div className={styles.playlistListWrapper}>
-          {selectedKind === "playlist" ? (
-            <MyPlaylistSide
-              playlists={playlists}
-              sidebarOpen={!sidebarCollapsed}
-              playlistVersion={playlistVersion}
-            />
-          ) : (
-            <RequestPlaylistSide
-              requests={requests}
-              sidebarOpen={!sidebarCollapsed}
-              playlistVersion={playlistVersion}
-            />
-          )}
-        </div>
+    <aside className={styles.side}>
+      <div className={styles.logo}>
+        <Logo />
       </div>
-    </>
-  );
+
+      <nav className={styles.nav} aria-label="주요 메뉴">
+        {navItems.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navActive : ''}`
+            }
+          >
+            <Icon size={20} />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+
+      {isAuthenticated ? (
+        <Library
+          playlistVersion={playlistVersion}
+          refreshPlaylists={refreshPlaylists}
+        />
+      ) : (
+        <div className={styles.guest}>
+          <p>로그인하면 플레이리스트를 만들고 곡을 추천받을 수 있어요.</p>
+          <Link to="/login" className={ui.btnGhost}>
+            로그인
+          </Link>
+        </div>
+      )}
+    </aside>
+  )
+}
+
+function Library({ playlistVersion, refreshPlaylists }: PlaylistSideProps) {
+  const [kind, setKind] = useState<Kind>('playlist')
+  const [lists, setLists] = useState<Partial<Record<Kind, LibraryItem[]>>>({})
+
+  useEffect(() => {
+    let cancelled = false
+    const fetchList = async () => {
+      try {
+        const items: LibraryItem[] =
+          kind === 'playlist' ? await getMyPlaylists() : await getMyRequests()
+        if (!cancelled) setLists((prev) => ({ ...prev, [kind]: items }))
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    fetchList()
+    return () => {
+      cancelled = true
+    }
+  }, [kind, playlistVersion])
+
+  const tab = TABS.find((t) => t.kind === kind)!
+  const items = lists[kind]
+
+  return (
+    <section className={styles.library} aria-label="보관함">
+      <div className={styles.libraryHeader}>
+        <h2 className={styles.libraryTitle}>보관함</h2>
+        <CreateMenu
+          onCreated={(created) => {
+            setKind(created)
+            refreshPlaylists()
+          }}
+          trigger={
+            <button type="button" className={ui.iconBtn} aria-label="만들기">
+              <LuPlus size={20} />
+            </button>
+          }
+        />
+      </div>
+
+      <div className={styles.tabs}>
+        {TABS.map((t) => (
+          <button
+            key={t.kind}
+            type="button"
+            aria-pressed={kind === t.kind}
+            className={`${styles.tab} ${kind === t.kind ? styles.tabActive : ''}`}
+            onClick={() => setKind(t.kind)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.list}>
+        {items?.length === 0 && <p className={styles.empty}>{tab.empty}</p>}
+        {items?.map((item) => (
+          <NavLink
+            key={item.id}
+            to={`/detail/${kind}/${item.id}`}
+            className={({ isActive }) =>
+              `${styles.item} ${isActive ? styles.itemActive : ''}`
+            }
+          >
+            <CoverArt
+              src={thumbnailSrc(item.thumbnailUrl, playlistVersion)}
+              title={item.title}
+              compact
+              className={styles.thumbnail}
+            />
+            <span>{item.title}</span>
+          </NavLink>
+        ))}
+      </div>
+    </section>
+  )
 }

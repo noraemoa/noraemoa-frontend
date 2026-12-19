@@ -1,131 +1,110 @@
-import { useState } from "react";
-import { login, signup } from "../api/authApi";
-import { useNavigate } from "react-router-dom";
-import { getErrorMessage } from "../../../shared/api/errorMessage";
-import styles from "../components/SignupPage.module.css";
+import { useState } from 'react'
+import { login, signup } from '../api/authApi'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { getErrorMessage } from '../../../shared/api/errorMessage'
+import AuthLayout from '../components/AuthLayout'
+import ui from '../../../shared/styles/ui.module.css'
+import styles from '../components/AuthLayout.module.css'
 
 export default function SignupPage() {
-  const [isSubmitted, setSubmit] = useState(false);
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const navigate = useNavigate();
+  const [isSubmitted, setSubmit] = useState(false)
+  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (isSubmitted) return;
+    e.preventDefault()
+    if (isSubmitted) return
 
     try {
-      setSubmit(true);
-      setErrorMessage("");
-      await signup(email, username, password);
-      await login(email, password);
-      setEmail("");
-      setUsername("");
-      setPassword("");
-      navigate(`/me/taste-profile/1`);
+      setSubmit(true)
+      setErrorMessage('')
+      await signup(email, username, password)
+      await login(email, password)
+      setEmail('')
+      setUsername('')
+      setPassword('')
+      navigate(`/me/taste-profile/1`)
     } catch (err) {
-      console.error(err);
+      console.error(err)
       setErrorMessage(
         getErrorMessage(
           err,
-          "회원가입에 실패했습니다. 입력한 정보를 다시 확인해 주세요.",
-        ),
-      );
+          '회원가입에 실패했습니다. 입력한 정보를 다시 확인해 주세요.'
+        )
+      )
     } finally {
-      setSubmit(false);
+      setSubmit(false)
     }
-  };
+  }
 
   return (
-    <div className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div className={styles.heroCopy}>
-            <span className={styles.label}>Welcome</span>
-            <h1 className={styles.title}>
-              NoraeMoa에 가입하고 노래를 모아보세요.
-            </h1>
-            <p className={styles.description}>
-              간단한 가입 후 밸런스 게임으로 당신의 음악 취향을 정리해드릴게요.
-            </p>
-          </div>
+    <AuthLayout
+      title="노래를 모아볼까요?"
+      description="가입하면 간단한 질문 8개로 음악 취향을 알아봐요."
+      footer={
+        <>
+          이미 계정이 있으신가요?
+          <NavLink to="/login">로그인</NavLink>
+        </>
+      }
+    >
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.field}>
+          <label htmlFor="email">이메일</label>
+          <input
+            id="email"
+            className={ui.input}
+            type="email"
+            name="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="example@email.com"
+            autoComplete="email"
+            required
+          />
         </div>
-      </section>
-
-      <section className={styles.content}>
-        <div className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <h2 className={styles.panelTitle}>회원가입</h2>
-            <p className={styles.panelDescription}>
-              가입이 끝나면 바로 취향 온보딩으로 이어집니다.
-            </p>
-          </div>
-
-          <form className={styles.form} onSubmit={handleSubmit}>
-            <div className={styles.field}>
-              <label className={styles.labelText} htmlFor="email">
-                이메일
-              </label>
-              <input
-                id="email"
-                className={styles.input}
-                type="email"
-                name="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@email.com"
-                required
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.labelText} htmlFor="username">
-                닉네임
-              </label>
-              <input
-                id="username"
-                className={styles.input}
-                type="text"
-                name="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="서비스에서 표시될 이름"
-                required
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.labelText} htmlFor="password">
-                비밀번호
-              </label>
-              <input
-                id="password"
-                className={styles.input}
-                type="password"
-                name="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="비밀번호를 입력해 주세요"
-                required
-              />
-            </div>
-
-            {errorMessage && <div className={styles.error}>{errorMessage}</div>}
-
-            <div className={styles.actionRow}>
-              <button
-                className={styles.primaryBtn}
-                type="submit"
-                disabled={isSubmitted}
-              >
-                {isSubmitted ? "가입 중..." : "가입하고 시작하기"}
-              </button>
-            </div>
-          </form>
+        <div className={styles.field}>
+          <label htmlFor="username">닉네임</label>
+          <input
+            id="username"
+            className={ui.input}
+            type="text"
+            name="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="다른 사람에게 보이는 이름"
+            autoComplete="nickname"
+            required
+          />
         </div>
-      </section>
-    </div>
-  );
+        <div className={styles.field}>
+          <label htmlFor="password">비밀번호</label>
+          <input
+            id="password"
+            className={ui.input}
+            type="password"
+            name="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="비밀번호"
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        {errorMessage && <p className={ui.errorText}>{errorMessage}</p>}
+
+        <button
+          type="submit"
+          className={`${ui.btnPrimary} ${styles.submit}`}
+          disabled={isSubmitted}
+        >
+          {isSubmitted ? '가입 중' : '가입하고 시작하기'}
+        </button>
+      </form>
+    </AuthLayout>
+  )
 }

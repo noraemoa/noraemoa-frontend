@@ -1,0 +1,64 @@
+.form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 680px;
+  padding: 8px 8px 8px 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.form:focus-within {
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  outline: none;
+}
+
+.form input::placeholder {
+  color: var(--ink-3);
+}
+
+.error {
+  margin-top: 12px;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.examples button {
+  height: 34px;
+  transition: border-color var(--ease);
+}
+
+.examples button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .form {
+    padding-left: 18px;
+  }
+
+  .form button {
+    padding: 0 16px;
+  }
+
+  .form button svg {
+    display: none;
+  }
+}

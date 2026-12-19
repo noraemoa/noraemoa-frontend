@@ -1,9 +1,13 @@
 import styles from './Toast.module.css'
 
-interface ToastProps {
-  message: string
-}
-
-export default function Toast({ message }: ToastProps) {
-  return <div className={styles.toast}>{message}</div>
+export default function Toast({ message }: { message: string | null }) {
+  return (
+    <div role="status" className={styles.region}>
+      {message && (
+        <div key={message} className={styles.toast}>
+          {message}
+        </div>
+      )}
+    </div>
+  )
 }

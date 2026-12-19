@@ -1,18 +1,22 @@
+import RequestPrompt from '../../../request/components/RequestPrompt/RequestPrompt'
 import styles from './MainHero.module.css'
 
-export default function MainHero() {
+export default function MainHero({
+  onRequestCreated,
+}: {
+  onRequestCreated: () => void
+}) {
   return (
     <section className={styles.hero}>
-      <div className={styles.inner}>
-        <div className={styles.copy}>
-          <div className={styles.label}>NoraeMoa</div>
-          <h1 className={styles.title}>지금 듣고 싶은 노래를 찾아보세요</h1>
-          <p className={styles.description}>
-            인기 플레이리스트를 둘러보고, 오늘의 한 곡과 함께 나만의 음악 취향을
-            기록해보세요.
-          </p>
-        </div>
-      </div>
+      <h1 className={styles.title}>
+        지금 어떤 노래가
+        <br />
+        필요하세요?
+      </h1>
+      <p className={styles.description}>
+        기분이나 상황을 적으면 어울리는 곡을 골라 플레이리스트로 만들어 드려요.
+      </p>
+      <RequestPrompt onCreated={onRequestCreated} />
     </section>
   )
 }

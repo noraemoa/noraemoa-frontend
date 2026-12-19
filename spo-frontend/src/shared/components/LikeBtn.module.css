@@ -1,0 +1,4 @@
+.liked,
+.liked:hover {
+  color: var(--like);
+}

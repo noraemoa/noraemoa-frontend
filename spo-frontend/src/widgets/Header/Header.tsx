@@ -1,29 +1,32 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import styles from './Header.module.css'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { useEffect, useState } from 'react'
+import { Link, useMatch, useNavigate } from 'react-router-dom'
+import { LuPlus, LuSearch, LuUser } from 'react-icons/lu'
 import { logout } from '../../features/auth/api/authApi'
+import ActionMenu from '../../shared/components/ActionMenu/ActionMenu'
 import { AuthOnly, GuestOnly } from '../../shared/components/AuthVisibility'
-import MenuModal from '../../shared/modals/MenuModal'
-import { useState } from 'react'
+import ui from '../../shared/styles/ui.module.css'
+import CreateMenu from '../CreateMenu/CreateMenu'
+import Logo from '../Logo/Logo'
+import styles from './Header.module.css'
 
-export default function Header() {
-  const [search, setSearch] = useState('')
-  const [isSubmitted, setSubmit] = useState(false)
+export default function Header({
+  refreshPlaylists,
+}: {
+  refreshPlaylists: () => void
+}) {
+  // 검색 결과 화면에서는 지금 검색어를 입력창에 남겨둔다.
+  const keyword = useMatch('/search/:id')?.params.id ?? ''
+  const [search, setSearch] = useState(keyword)
   const navigate = useNavigate()
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (isSubmitted) return
+  useEffect(() => {
+    setSearch(keyword)
+  }, [keyword])
 
-    try {
-      setSubmit(true)
-      navigate(`/search/${encodeURIComponent(search)}`)
-      setSearch('')
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setSubmit(false)
-    }
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const next = search.trim()
+    if (next) navigate(`/search/${encodeURIComponent(next)}`)
   }
 
   const handleLogout = async () => {
@@ -34,69 +37,69 @@ export default function Header() {
     }
     window.location.href = '/'
   }
+
   return (
-    <div className={styles.navBar}>
-      <NavLink to={`/`} className={styles.logo}>
-        NoraeMoa
-      </NavLink>
-      <div className={styles.homeNsearch}>
-        <NavLink to={`/`} className={styles.homeBtn}>
-          HOME
-        </NavLink>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            name="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="어떤 노래를 듣고 싶으세요?"
-            required
-          />
-          <button
-            type="submit"
-            disabled={isSubmitted}
-            style={{ display: 'none' }}
-          >
-            검색
-          </button>
-        </form>
+    <header className={styles.header}>
+      <div className={styles.logo}>
+        <Logo />
       </div>
 
-      <AuthOnly>
-        <MenuModal triggerName="프로필" className={styles.profileBtn}>
-          <DropdownMenu.Content
-            className={styles.dropdownContent}
-            side="bottom"
-            align="end"
-            sideOffset={19}
-            collisionPadding={3}
-            sticky="always"
-          >
-            <DropdownMenu.Item asChild>
-              <NavLink to="/profile" className={styles.menuItem}>
-                프로필
-              </NavLink>
-            </DropdownMenu.Item>
+      <form className={styles.search} role="search" onSubmit={handleSubmit}>
+        <LuSearch size={18} aria-hidden="true" />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="곡, 아티스트, 앨범 검색"
+          aria-label="곡, 아티스트, 앨범 검색"
+        />
+      </form>
 
-            <DropdownMenu.Separator className={styles.dropdownSeparator} />
-
-            <DropdownMenu.Item asChild>
+      <div className={styles.actions}>
+        <AuthOnly>
+          <div className={styles.create}>
+            <CreateMenu
+              onCreated={refreshPlaylists}
+              trigger={
+                <button
+                  type="button"
+                  className={ui.iconBtn}
+                  aria-label="만들기"
+                >
+                  <LuPlus size={22} />
+                </button>
+              }
+            />
+          </div>
+          <ActionMenu
+            trigger={
               <button
                 type="button"
-                className={styles.menuItem}
-                onClick={() => handleLogout()}
+                className={styles.profile}
+                aria-label="내 계정"
               >
-                로그아웃
+                <LuUser size={20} />
               </button>
-            </DropdownMenu.Item>
-          </DropdownMenu.Content>
-        </MenuModal>
-      </AuthOnly>
-      <GuestOnly>
-        <NavLink to={`/login`} className={styles.login}>
-          로그인
-        </NavLink>
-      </GuestOnly>
-    </div>
+            }
+            items={[
+              {
+                key: 'profile',
+                label: '내 음악',
+                onSelect: () => navigate('/profile'),
+              },
+              { key: 'logout', label: '로그아웃', onSelect: handleLogout },
+            ]}
+          />
+        </AuthOnly>
+        <GuestOnly>
+          <Link to="/login" className={styles.login}>
+            로그인
+          </Link>
+          <Link to="/signup" className={`${ui.btnPrimary} ${styles.signup}`}>
+            회원가입
+          </Link>
+        </GuestOnly>
+      </div>
+    </header>
   )
 }

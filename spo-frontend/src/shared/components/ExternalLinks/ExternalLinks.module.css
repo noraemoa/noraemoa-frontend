@@ -1,0 +1,23 @@
+.icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.apple {
+  color: #fa2d48;
+}
+
+.youtube {
+  color: #f00;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.button svg {
+  width: 18px;
+  height: 18px;
+}

@@ -1,0 +1,61 @@
+.page {
+  display: flex;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 12vh 20px 48px;
+}
+
+.box {
+  width: 100%;
+  max-width: 380px;
+}
+
+.title {
+  margin-top: 36px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin: 6px 0 28px;
+  color: var(--ink-2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form .submit {
+  min-height: 50px;
+  margin-top: 8px;
+}
+
+.footer {
+  margin-top: 24px;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.footer a {
+  margin-left: 6px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

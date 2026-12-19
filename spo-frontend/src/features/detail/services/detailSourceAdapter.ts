@@ -1,8 +1,8 @@
 import type { Detail } from "../../../page/PlaylistDetailPage";
 import type {
   RecommendedTrackItem,
-  SpotifyTrack,
   Track,
+  TrackSummary,
 } from "../../../types/track";
 import {
   addTrackToPlaylist,
@@ -27,7 +27,7 @@ export interface DetailSourceAdapter {
   uploadThumbnail(id: number, file: File): Promise<void>;
   updateTitle(id: number, title: string): Promise<void>;
   deleteTrack(id: number, trackId: number): Promise<void>;
-  addTrack(id: number, track: SpotifyTrack): Promise<void>;
+  addTrack(id: number, track: TrackSummary): Promise<void>;
 }
 
 export function createDetailSourceAdapter(source: string): DetailSourceAdapter {
@@ -57,14 +57,7 @@ export function createDetailSourceAdapter(source: string): DetailSourceAdapter {
         await deleteTrackByRequest(id, trackId);
       },
       async addTrack(id, track) {
-        await addTrackToRequest(id, {
-          spotifyId: track.spotifyId,
-          name: track.name,
-          artist: track.artistName,
-          album: track.album,
-          imageUrl: track.imageUrl,
-          durationMs: track.durationMs,
-        });
+        await addTrackToRequest(id, track);
       },
     };
   }
@@ -108,14 +101,7 @@ export function createDetailSourceAdapter(source: string): DetailSourceAdapter {
       await deleteTrackByPlaylist(id, trackId);
     },
     async addTrack(id, track) {
-      await addTrackToPlaylist(id, {
-        spotifyId: track.spotifyId,
-        name: track.name,
-        artist: track.artistName,
-        album: track.album,
-        imageUrl: track.imageUrl,
-        durationMs: track.durationMs,
-      });
+      await addTrackToPlaylist(id, track);
     },
   };
 }

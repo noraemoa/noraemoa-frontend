@@ -1,105 +1,77 @@
-import type { YesterdayDailyTrack } from "../../../types/dailyTrack";
-import type { SectionItem } from "../../../types/section";
-import { getYesterdayDailyTracks } from "../../dailyTrack/api/DailyTrackApi";
+import type { SectionData, SectionItem } from '../../../types/section'
+import { getYesterdayDailyTracks } from '../../dailyTrack/api/DailyTrackApi'
 import {
   getMyPlaylists,
   getPopularPlaylists,
   getPublicPlaylists,
-} from "../../playlists/api/PlaylistApi";
+} from '../../playlists/api/PlaylistApi'
 
 export type SectionConfig = {
-  id: number;
-  title: string;
-  description: string;
-  kind: string;
-  fetch: () => Promise<(SectionItem | YesterdayDailyTrack)[]>;
-};
+  id: number
+  title: string
+  description: string
+  fetch: () => Promise<SectionData>
+}
 
-const toSectionItem = (p: {
-  id: number;
-  title: string;
-  username: string;
-  thumbnailUrl: string | null;
-}): SectionItem => ({
-  id: p.id,
-  title: p.title,
-  creator: p.username,
-  thumbnailUrl: p.thumbnailUrl,
-});
+const PAGE_SIZE = 30
 
-const fetchPopular = async () =>
-  (await getPopularPlaylists(0, 10)).map(toSectionItem);
-const fetchPublic = async () =>
-  (await getPublicPlaylists(0, 10)).map(toSectionItem);
+const toPlaylists = (
+  playlists: {
+    id: number
+    title: string
+    username: string
+    thumbnailUrl: string | null
+  }[]
+): SectionData => ({
+  kind: 'playlist',
+  items: playlists.map(
+    (p): SectionItem => ({
+      id: p.id,
+      title: p.title,
+      creator: p.username,
+      thumbnailUrl: p.thumbnailUrl,
+    })
+  ),
+})
 
-// 로그인한 사용자용
+// 로그인한 사용자용. id 는 /section/:id 주소에 쓰이고 순서와 같다.
 export const sections: SectionConfig[] = [
   {
     id: 1,
-    title: "어제 사람들은 이런 곡을 들었어요",
-    description: "어제 다른 사람들의 하루를 채웠던 노래들이에요.",
-    kind: "daily-track",
-    // 백엔드가 어제 기록 전체를 내려주므로 화면에 쓸 만큼만 자른다.
-    fetch: async () => (await getYesterdayDailyTracks()).slice(0, 10),
+    title: '어제 사람들이 고른 한 곡',
+    description: '다른 사람들의 하루를 채운 노래예요.',
+    fetch: async () => ({
+      kind: 'daily-track',
+      // 백엔드가 어제 기록 전체를 내려주므로 화면에 쓸 만큼만 자른다.
+      items: (await getYesterdayDailyTracks()).slice(0, PAGE_SIZE),
+    }),
   },
   {
     id: 2,
-    title: "인기 플레이리스트",
-    description: "지금 많은 사람들이 좋아하는 플레이리스트예요.",
-    kind: "auth-public-playlist",
-    fetch: fetchPopular,
+    title: '인기 플레이리스트',
+    description: '좋아요를 많이 받은 플레이리스트예요.',
+    fetch: async () => toPlaylists(await getPopularPlaylists(0, PAGE_SIZE)),
   },
   {
     id: 3,
-    title: "내 플레이리스트",
-    description: "내가 모아둔 플레이리스트를 다시 들어보세요.",
-    kind: "playlist",
-    fetch: async () => (await getMyPlaylists()).map(toSectionItem).slice(0, 10),
+    title: '내 플레이리스트',
+    description: '내가 모아둔 노래들이에요.',
+    fetch: async () => toPlaylists(await getMyPlaylists()),
   },
   {
     id: 4,
-    title: "인기 아티스트",
-    description: "요즘 많은 사람들이 듣고 있는 아티스트들이에요.",
-    kind: "playlist",
-    fetch: fetchPopular,
+    title: '둘러보기',
+    description: '다른 사람들이 공개한 플레이리스트예요.',
+    fetch: async () => toPlaylists(await getPublicPlaylists(0, PAGE_SIZE)),
   },
-  {
-    id: 5,
-    title: "수요일 오후는 어떠신가요",
-    description: "수요일 오후에 어울리는 플레이리스트를 준비했어요.",
-    kind: "playlist",
-    fetch: fetchPublic,
-  },
-  {
-    id: 6,
-    title: "추천 차트",
-    description: "지금 추천하고 싶은 음악들을 소개합니다.",
-    kind: "playlist",
-    fetch: fetchPublic,
-  },
-];
+]
 
 // 비로그인 사용자용. GET /public/playlists 만 부를 수 있다.
 export const guestSections: SectionConfig[] = [
   {
     id: 1,
-    title: "인기 아티스트",
-    description: "요즘 많은 사람들이 듣고 있는 아티스트들이에요.",
-    kind: "playlist",
-    fetch: fetchPublic,
+    title: '둘러보기',
+    description: '다른 사람들이 공개한 플레이리스트예요.',
+    fetch: async () => toPlaylists(await getPublicPlaylists(0, PAGE_SIZE)),
   },
-  {
-    id: 2,
-    title: "수요일 오후는 어떠신가요",
-    description: "수요일 오후에 어울리는 플레이리스트를 준비했어요.",
-    kind: "playlist",
-    fetch: fetchPublic,
-  },
-  {
-    id: 3,
-    title: "추천 차트",
-    description: "지금 추천하고 싶은 음악들을 소개합니다.",
-    kind: "playlist",
-    fetch: fetchPublic,
-  },
-];
+]
