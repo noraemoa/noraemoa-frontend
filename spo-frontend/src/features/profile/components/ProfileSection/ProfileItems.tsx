@@ -9,9 +9,11 @@ export default function ProfileItems({ items }: { items: ProfileItem[] }) {
 
   return (
     <div className={ui.grid}>
-      {items.map(({ id, title, subtitle, imageUrl, track }) => (
+      {items.map(({ id, title, subtitle, imageUrl, track }, index) => (
         <CoverCard
           key={id}
+          index={index}
+          label={track ? undefined : 'PLAYLIST'}
           imageUrl={thumbnailSrc(imageUrl)}
           title={title}
           subtitle={subtitle}

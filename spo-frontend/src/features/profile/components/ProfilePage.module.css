@@ -31,4 +31,5 @@
 
 .streak:hover {
   background: var(--accent);
+  color: var(--on-accent);
 }

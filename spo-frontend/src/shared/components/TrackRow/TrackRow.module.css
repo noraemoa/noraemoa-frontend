@@ -19,7 +19,7 @@
 
 .index {
   flex: 0 0 20px;
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -68,7 +68,7 @@
 .artist,
 .album,
 .duration {
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 14px;
 }
 

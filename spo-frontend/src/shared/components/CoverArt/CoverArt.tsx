@@ -1,17 +1,22 @@
-import { useState } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import styles from './CoverArt.module.css'
 
-const TONES = ['#ffeaa0', '#d5e8d0', '#d3e2f4', '#f6d8d2', '#e3dbf2', '#d6e9e6']
+// global.css 의 --cover-1 ~ --cover-6
+const TONE_COUNT = 6
 
 const toneOf = (title: string) => {
   let sum = 0
   for (const ch of title) sum += ch.codePointAt(0) ?? 0
-  return TONES[sum % TONES.length]
+  return sum
 }
 
 interface CoverArtProps {
   src?: string | null
   title: string
+  // 목록에서는 순서를 넘겨 색이 차례로 돌게 한다. 없으면 제목으로 정한다.
+  index?: number
+  // 표지 위쪽에 놓을 장식
+  header?: ReactNode
   // 작은 칸에서는 제목 대신 첫 글자만 보여준다.
   compact?: boolean
   className?: string
@@ -21,10 +26,13 @@ interface CoverArtProps {
 export default function CoverArt({
   src,
   title,
+  index,
+  header,
   compact = false,
   className = '',
 }: CoverArtProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const size = compact ? styles.compact : ''
 
   if (src && failedSrc !== src) {
     return (
@@ -32,19 +40,28 @@ export default function CoverArt({
         src={src}
         alt=""
         loading="lazy"
-        className={`${styles.cover} ${className}`}
+        className={`${styles.cover} ${size} ${className}`}
         onError={() => setFailedSrc(src)}
       />
     )
   }
 
+  const tone = ((index ?? toneOf(title)) % TONE_COUNT) + 1
+  const colors = {
+    '--cover-bg': `var(--cover-${tone})`,
+    '--cover-ink': `var(--cover-${tone}-ink)`,
+  } as CSSProperties
+
   return (
     <span
-      className={`${styles.cover} ${styles.fallback} ${compact ? styles.compact : ''} ${className}`}
-      style={{ backgroundColor: toneOf(title) }}
+      className={`${styles.cover} ${styles.fallback} ${size} ${className}`}
+      style={colors}
       aria-hidden="true"
     >
-      <span>{compact ? [...title.trim()][0] : title}</span>
+      {header && <span className={styles.header}>{header}</span>}
+      <span className={styles.name}>
+        {compact ? [...title.trim()][0] : title}
+      </span>
     </span>
   )
 }

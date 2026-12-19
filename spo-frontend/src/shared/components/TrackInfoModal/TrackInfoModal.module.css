@@ -37,7 +37,7 @@
 .artist {
   align-self: flex-start;
   margin-top: 4px;
-  color: var(--ink-2);
+  color: var(--sub);
   font-size: 16px;
 }
 
@@ -48,8 +48,8 @@
 }
 
 .artistLink:hover {
-  color: var(--ink);
-  text-decoration-color: var(--ink);
+  color: var(--fg);
+  text-decoration-color: var(--fg);
 }
 
 .details {
@@ -65,7 +65,7 @@
 
 .details dt {
   flex: 0 0 48px;
-  color: var(--ink-3);
+  color: var(--sub);
 }
 
 .details dd {
@@ -76,7 +76,7 @@
 .source {
   min-height: 20px;
   margin-top: 12px;
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 13px;
 }
 

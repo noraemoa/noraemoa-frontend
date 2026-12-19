@@ -15,7 +15,7 @@
 }
 
 .count {
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -45,7 +45,7 @@
 
 .hint {
   margin-top: 8px;
-  color: var(--ink-3);
+  color: var(--sub);
 }
 
 .choices {
@@ -69,12 +69,13 @@
 }
 
 .choice:hover {
-  border-color: var(--ink);
+  border-color: var(--fg);
 }
 
 .choiceActive {
   border-color: var(--accent);
   background: var(--accent);
+  color: var(--on-accent);
 }
 
 .actions {

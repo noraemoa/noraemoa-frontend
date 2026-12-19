@@ -10,13 +10,13 @@
 .thumbnailButton {
   flex-shrink: 0;
   width: 168px;
-  color: var(--ink-2);
+  color: var(--sub);
   font-size: 14px;
   font-weight: 500;
 }
 
 .thumbnailButton:hover {
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .thumbnailPreview {

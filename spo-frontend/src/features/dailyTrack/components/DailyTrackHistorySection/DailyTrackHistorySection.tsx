@@ -19,11 +19,12 @@ export default function DailyTrackHistorySection({
         <h2 className={ui.sectionTitle}>최근 기록</h2>
       </div>
       <div className={ui.grid}>
-        {tracks.map((track) => {
+        {tracks.map((track, index) => {
           const emotion = findEmotion(track.emotion)
           return (
             <CoverCard
               key={track.id}
+              index={index}
               imageUrl={track.imageUrl}
               title={track.name}
               subtitle={`${track.artist} · ${formatDailyTrackDate(track.selectedDate)}`}

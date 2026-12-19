@@ -1,13 +1,11 @@
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
   display: flex;
   align-items: center;
   gap: 16px;
-  height: var(--header-h);
-  padding: 0 40px;
-  background: var(--bg);
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 40px var(--page-x) 8px;
 }
 
 .logo {
@@ -19,13 +17,13 @@
   flex: 1;
   align-items: center;
   gap: 10px;
-  max-width: 480px;
+  max-width: 420px;
   height: 44px;
-  padding: 0 16px;
-  border: 1px solid transparent;
+  padding: 0 18px;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
-  color: var(--ink-3);
+  color: var(--sub);
   transition:
     background var(--ease),
     border-color var(--ease);
@@ -36,7 +34,7 @@
 }
 
 .search:focus-within {
-  border-color: var(--ink);
+  border-color: var(--fg);
   background: var(--bg);
 }
 
@@ -50,12 +48,12 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--fg);
   outline: none;
 }
 
 .search input::placeholder {
-  color: var(--ink-3);
+  color: var(--sub);
 }
 
 .actions {
@@ -73,21 +71,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--surface);
 }
 
 .login {
   padding: 8px 12px;
-  color: var(--ink-2);
+  color: var(--sub);
   font-weight: 500;
   white-space: nowrap;
 }
 
 .login:hover {
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .actions .signup {
@@ -99,8 +99,28 @@
   .header {
     flex-wrap: wrap;
     gap: 8px 12px;
-    height: auto;
-    padding: 12px 20px;
+    padding-top: 12px;
+  }
+
+  :global([data-theme='christmas']) .header {
+    padding-top: 48px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .actions .signup {
+    padding: 0 14px;
+  }
+
+  .profile {
+    width: 40px;
+    height: 40px;
+  }
+
+  .login {
+    padding: 8px 6px;
   }
 
   .logo,

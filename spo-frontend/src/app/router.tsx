@@ -1,4 +1,5 @@
 import Layout from "./Layout.tsx";
+import StandaloneLayout from "./StandaloneLayout.tsx";
 import { createBrowserRouter } from "react-router-dom";
 import HomePage from "../page/HomePage.tsx";
 import PlaylistDetailPage from "../page/PlaylistDetailPage.tsx";
@@ -17,24 +18,33 @@ import BalanceGameResultPage from "../features/profile/pages/BalanceGameResultPa
 
 export const router = createBrowserRouter([
   {
-    path: "/login",
-    element: <LoginPage />,
-  },
-  {
-    path: "/signup",
-    element: <SignupPage />,
-  },
-  {
-    path: "/me/taste-profile/",
-    element: <RequireAuth />,
+    element: <StandaloneLayout />,
     children: [
       {
-        path: ":id",
-        element: <BalanceGamePage />,
+        path: "/login",
+        element: <LoginPage />,
       },
       {
-        path: "result",
-        element: <BalanceGameResultPage />,
+        path: "/signup",
+        element: <SignupPage />,
+      },
+      {
+        path: "/me/taste-profile/",
+        element: <RequireAuth />,
+        children: [
+          {
+            path: ":id",
+            element: <BalanceGamePage />,
+          },
+          {
+            path: "result",
+            element: <BalanceGameResultPage />,
+          },
+        ],
+      },
+      {
+        path: "*",
+        element: <NotFound />,
       },
     ],
   },
@@ -80,9 +90,5 @@ export const router = createBrowserRouter([
         ],
       },
     ],
-  },
-  {
-    path: "*",
-    element: <NotFound />,
   },
 ]);

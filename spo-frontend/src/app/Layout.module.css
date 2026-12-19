@@ -1,11 +1,24 @@
 .shell {
+  position: relative;
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100dvh;
 }
 
 .main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  margin-top: auto;
+  color: var(--sub);
+  font-size: 13px;
 }
 
 @media (max-width: 900px) {

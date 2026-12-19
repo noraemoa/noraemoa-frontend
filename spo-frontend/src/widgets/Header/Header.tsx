@@ -7,6 +7,7 @@ import { AuthOnly, GuestOnly } from '../../shared/components/AuthVisibility'
 import ui from '../../shared/styles/ui.module.css'
 import CreateMenu from '../CreateMenu/CreateMenu'
 import Logo from '../Logo/Logo'
+import ThemeToggle from '../ThemeToggle/ThemeToggle'
 import styles from './Header.module.css'
 
 export default function Header({
@@ -56,6 +57,7 @@ export default function Header({
       </form>
 
       <div className={styles.actions}>
+        <ThemeToggle />
         <AuthOnly>
           <div className={styles.create}>
             <CreateMenu

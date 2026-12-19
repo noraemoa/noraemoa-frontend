@@ -18,8 +18,8 @@
   justify-content: center;
   gap: 12px;
   aspect-ratio: 1 / 1;
-  border: 2px dashed #cfcfc9;
-  color: var(--ink-2);
+  border: 2px dashed var(--line-strong);
+  color: var(--sub);
   font-weight: 600;
   transition:
     background var(--ease),
@@ -27,13 +27,13 @@
 }
 
 .emptyCover:hover {
-  border-color: var(--ink);
+  border-color: var(--fg);
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .date {
-  color: var(--ink-3);
+  color: var(--sub);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -48,7 +48,7 @@
 
 .artist {
   margin-top: 6px;
-  color: var(--ink-2);
+  color: var(--sub);
   font-size: 17px;
 }
 
@@ -91,12 +91,13 @@
 }
 
 .mood:hover {
-  border-color: var(--ink);
+  border-color: var(--fg);
 }
 
 .moodActive {
   border-color: var(--accent);
   background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 

@@ -23,13 +23,13 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    color: var(--ink-3);
+    color: var(--sub);
     font-size: 11px;
     font-weight: 500;
   }
 
   .active {
-    color: var(--ink);
+    color: var(--fg);
     font-weight: 700;
   }
 
@@ -38,5 +38,6 @@
     width: 42px;
     border-radius: 999px;
     background: var(--accent);
+    color: var(--on-accent);
   }
 }

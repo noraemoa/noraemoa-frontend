@@ -1,27 +1,38 @@
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LuArrowRight } from 'react-icons/lu'
 import { getErrorMessage } from '../../../../shared/api/errorMessage'
 import { useAuthStore } from '../../../../shared/auth/authStore'
+import { useThemeStore } from '../../../../shared/theme/themeStore'
 import ui from '../../../../shared/styles/ui.module.css'
 import { addRequest } from '../../api/RequestApi'
 import styles from './RequestPrompt.module.css'
 
-const EXAMPLES = [
-  '비 오는 밤에 듣기 좋은 잔잔한 노래',
-  '퇴근길에 기분 전환되는 신나는 곡',
-  '집중할 때 틀어둘 가사 없는 음악',
-]
+const EXAMPLES = {
+  lemon: [
+    '비 오는 밤에 듣기 좋은 잔잔한 노래',
+    '퇴근길에 기분 전환되는 신나는 곡',
+    '집중할 때 틀어둘 가사 없는 음악',
+  ],
+  christmas: [
+    '크리스마스 이브에 듣는 캐럴',
+    '눈 오는 밤 창가에서 듣기 좋은 노래',
+    '연말 파티 분위기 띄우는 곡',
+  ],
+}
 
 export default function RequestPrompt({
   onCreated,
+  formRef,
 }: {
   onCreated: () => void
+  formRef?: Ref<HTMLFormElement>
 }) {
   const [prompt, setPrompt] = useState('')
   const [isSubmitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const theme = useThemeStore((s) => s.theme)
   const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -54,7 +65,7 @@ export default function RequestPrompt({
 
   return (
     <div>
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
         <input
           type="text"
           value={prompt}
@@ -77,7 +88,7 @@ export default function RequestPrompt({
       {error && <p className={`${ui.errorText} ${styles.error}`}>{error}</p>}
 
       <div className={styles.examples}>
-        {EXAMPLES.map((example) => (
+        {EXAMPLES[theme].map((example) => (
           <button
             key={example}
             type="button"

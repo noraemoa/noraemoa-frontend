@@ -1,0 +1,59 @@
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  width: 46px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--track);
+  transition: background 0.3s;
+}
+
+.knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--knob);
+  transition: left 0.25s;
+}
+
+.toggle[aria-pressed='true'] .knob {
+  left: 20px;
+}
+
+/* 좁은 화면에서는 눈송이 버튼만 남기고, 켜짐은 배경색으로 보여준다. */
+@media (max-width: 900px) {
+  .toggle {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .label,
+  .track {
+    display: none;
+  }
+
+  .toggle[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}

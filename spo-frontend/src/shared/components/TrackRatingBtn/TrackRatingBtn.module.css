@@ -5,12 +5,12 @@
 .star {
   width: 20px;
   height: 28px;
-  color: #d9d9d4;
+  color: var(--star-off);
   font-size: 17px;
   line-height: 28px;
   transition: color var(--ease);
 }
 
 .filled {
-  color: #f5b800;
+  color: var(--star);
 }

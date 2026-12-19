@@ -20,7 +20,7 @@
 
 .description {
   margin: 6px 0 28px;
-  color: var(--ink-2);
+  color: var(--sub);
 }
 
 .form {
@@ -47,14 +47,14 @@
 
 .footer {
   margin-top: 24px;
-  color: var(--ink-2);
+  color: var(--sub);
   font-size: 14px;
   text-align: center;
 }
 
 .footer a {
   margin-left: 6px;
-  color: var(--ink);
+  color: var(--fg);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

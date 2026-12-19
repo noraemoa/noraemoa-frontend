@@ -23,7 +23,7 @@
   inset: auto 10px 10px auto;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--badge);
   font-size: 13px;
   font-weight: 600;
   opacity: 0;
@@ -40,7 +40,7 @@
 }
 
 .kind {
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 14px;
   font-weight: 500;
 }
@@ -55,7 +55,7 @@
 
 .meta {
   margin-top: 10px;
-  color: var(--ink-2);
+  color: var(--sub);
 }
 
 .actions {

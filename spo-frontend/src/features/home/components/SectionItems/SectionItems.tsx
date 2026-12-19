@@ -21,11 +21,12 @@ export default function SectionItems({
   return (
     <div className={ui.grid}>
       {data.kind === 'daily-track'
-        ? data.items.slice(0, limit).map((item) => {
+        ? data.items.slice(0, limit).map((item, index) => {
             const emotion = findEmotion(item.emotion)
             return (
               <CoverCard
                 key={item.id}
+                index={index}
                 imageUrl={item.imageUrl}
                 title={item.name}
                 subtitle={`${item.artist} · ${item.username}`}
@@ -36,13 +37,15 @@ export default function SectionItems({
           })
         : data.items
             .slice(0, limit)
-            .map((item) => (
+            .map((item, index) => (
               <CoverCard
                 key={item.id}
+                index={index}
+                label="PLAYLIST"
                 to={`/detail/playlist/${item.id}`}
                 imageUrl={thumbnailSrc(item.thumbnailUrl, playlistVersion)}
                 title={item.title}
-                subtitle={item.creator}
+                subtitle={`플레이리스트 · ${item.creator}`}
               />
             ))}
     </div>

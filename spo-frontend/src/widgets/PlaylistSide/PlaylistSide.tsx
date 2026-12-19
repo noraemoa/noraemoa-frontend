@@ -46,7 +46,7 @@ export default function PlaylistSide({
       </div>
 
       <nav className={styles.nav} aria-label="주요 메뉴">
-        {navItems.map(({ to, label, icon: Icon, end }) => (
+        {navItems.map(({ to, label, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -55,7 +55,6 @@ export default function PlaylistSide({
               `${styles.navItem} ${isActive ? styles.navActive : ''}`
             }
           >
-            <Icon size={20} />
             {label}
           </NavLink>
         ))}

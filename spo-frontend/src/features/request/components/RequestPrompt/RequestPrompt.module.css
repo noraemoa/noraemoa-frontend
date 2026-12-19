@@ -2,11 +2,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 680px;
-  padding: 8px 8px 8px 24px;
-  border: 1.5px solid var(--ink);
+  max-width: 640px;
+  height: 64px;
+  padding: 0 8px 0 24px;
+  border: 1.5px solid var(--field-line);
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--field);
 }
 
 .form:focus-within {
@@ -24,8 +25,10 @@
   outline: none;
 }
 
-.form input::placeholder {
-  color: var(--ink-3);
+.form button {
+  height: 48px;
+  padding: 0 22px;
+  font-weight: 700;
 }
 
 .error {
@@ -40,13 +43,14 @@
 }
 
 .examples button {
-  height: 34px;
+  height: 36px;
+  padding: 0 14px;
   transition: border-color var(--ease);
 }
 
 .examples button:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--fg);
+  color: var(--fg);
 }
 
 @media (max-width: 640px) {

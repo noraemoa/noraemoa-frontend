@@ -10,7 +10,7 @@
 
 .weekday {
   padding-bottom: 4px;
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 13px;
   text-align: center;
 }
@@ -21,7 +21,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-s);
   background: var(--surface);
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   text-align: left;
@@ -29,7 +29,7 @@
 
 .today {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font-weight: 700;
 }
 
@@ -54,8 +54,8 @@
   min-width: 22px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--ink);
+  background: var(--badge);
+  color: var(--fg);
   font-size: 12px;
   font-weight: 600;
   text-align: center;

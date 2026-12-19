@@ -1,27 +1,96 @@
 .hero {
-  padding: 24px 0 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px;
+  padding: 16px 0 48px;
+}
+
+.text {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .title {
-  font-size: clamp(32px, 4.4vw, 52px);
+  margin-top: 16px;
+  font-size: 56px;
   font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
 .description {
-  margin: 14px 0 28px;
-  color: var(--ink-2);
+  margin: 16px 0 28px;
+  color: var(--sub);
   font-size: 17px;
+  line-height: 1.6;
+}
+
+.snowGuide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.snowGuide button {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.snowGuide button:hover {
+  border-color: var(--line-strong);
+}
+
+.art {
+  display: flex;
+  flex: 0 1 360px;
+  align-items: center;
+  justify-content: center;
+  height: 360px;
+}
+
+.art svg {
+  max-width: 100%;
+  max-height: 100%;
 }
 
 @media (max-width: 900px) {
   .hero {
-    padding: 8px 0 48px;
+    gap: 24px;
+    padding: 8px 0 32px;
+  }
+
+  .text {
+    flex-basis: 100%;
+  }
+
+  .title {
+    font-size: clamp(34px, 9.5vw, 56px);
   }
 
   .description {
-    margin-bottom: 22px;
+    margin: 12px 0 24px;
     font-size: 15px;
+  }
+
+  .art {
+    flex: 1 1 100%;
+    height: 260px;
   }
 }

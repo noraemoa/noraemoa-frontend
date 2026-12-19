@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  padding: 0 16px;
+  padding: 28px 20px 0;
   border-right: 1px solid var(--line);
 }
 
@@ -12,15 +12,13 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  height: var(--header-h);
-  padding: 0 8px;
 }
 
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 8px;
+  gap: 4px;
+  margin-top: 32px;
 }
 
 .navItem {
@@ -28,10 +26,10 @@
   align-items: center;
   gap: 12px;
   height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-m);
-  color: var(--ink-2);
-  font-weight: 500;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--sub);
+  font-size: 15px;
   transition:
     background var(--ease),
     color var(--ease);
@@ -39,14 +37,24 @@
 
 .navItem:hover {
   background: var(--surface);
-  color: var(--ink);
+  color: var(--fg);
 }
 
-.navActive,
-.navActive:hover {
-  background: var(--accent);
-  color: var(--ink);
+.navItem::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  content: '';
+}
+
+.navActive {
+  background: var(--surface);
+  color: var(--fg);
   font-weight: 700;
+}
+
+.navActive::before {
+  background: var(--dot);
 }
 
 .guest {
@@ -55,7 +63,7 @@
   gap: 16px;
   margin-top: 32px;
   padding: 0 12px;
-  color: var(--ink-2);
+  color: var(--sub);
   font-size: 14px;
 }
 
@@ -71,35 +79,37 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px 0 12px;
+  padding: 0 0 0 14px;
 }
 
 .libraryTitle {
-  font-size: 15px;
+  color: var(--sub);
+  font-size: 12px;
+  letter-spacing: 0.08em;
   font-weight: 700;
 }
 
 .tabs {
   display: flex;
   gap: 14px;
-  padding: 4px 12px 8px;
+  padding: 4px 14px 8px;
 }
 
 .tab {
   padding: 4px 0;
   border-bottom: 2px solid transparent;
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 13px;
   font-weight: 500;
 }
 
 .tab:hover {
-  color: var(--ink);
+  color: var(--fg);
 }
 
 .tabActive {
-  border-bottom-color: var(--ink);
-  color: var(--ink);
+  border-bottom-color: var(--fg);
+  color: var(--fg);
   font-weight: 600;
 }
 
@@ -116,9 +126,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 6px 12px;
-  border-radius: var(--radius-m);
-  color: var(--ink-2);
+  padding: 6px 14px;
+  border-radius: 10px;
   font-size: 14px;
   transition: background var(--ease);
 }
@@ -132,25 +141,28 @@
 
 .item:hover {
   background: var(--surface);
-  color: var(--ink);
 }
 
 .itemActive {
-  background: var(--surface-2);
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--surface);
+  font-weight: 700;
 }
 
 .item .thumbnail {
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.item .thumbnail > span {
+  font-size: 12px;
 }
 
 .empty {
   padding: 12px;
-  color: var(--ink-3);
+  color: var(--sub);
   font-size: 13px;
 }
 
